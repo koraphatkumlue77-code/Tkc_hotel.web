@@ -2,6 +2,54 @@
 
 โปรเจกต์ TKC Hotel ประกอบด้วยหน้าเว็บโรงแรมและ Express API ที่เชื่อมต่อ MySQL ฐานข้อมูล `tkc_hotel_dev`
 
+## เริ่มใช้งานบนเครื่องใหม่ (อ่านหัวข้อนี้ก่อน)
+
+สิ่งที่ต้องมีก่อน: **Node.js 20 ขึ้นไป** และ **MySQL Server ที่เปิดทำงานอยู่**
+
+```bash
+git clone https://github.com/koraphatkumlue77-code/Tkc_hotel.web.git
+cd Tkc_hotel.web/api
+npm ci
+npm run setup
+npm start
+```
+
+แล้วเปิดเบราว์เซอร์ที่ <http://localhost:3000/>
+
+`npm run setup` จะถามบัญชีผู้ดูแล MySQL (ปกติคือ `root`) ครั้งเดียว หลังจากนั้นทำให้ทั้งหมดเอง
+
+1. สร้างฐานข้อมูล `tkc_hotel_dev`
+2. ลงโครงสร้างตารางทั้ง 19 ตารางจาก `database/schema.sql`
+3. ลงข้อมูลตั้งต้น 4 ประเภทห้อง 800 ห้อง และบริการจาก `database/seed.sql`
+4. สร้างบัญชีพนักงานครบ 5 role จาก `database/seed-employees.sql`
+5. สร้างบัญชี MySQL ชื่อ `tkc_api` ที่มีสิทธิ์เฉพาะอ่าน/เขียนข้อมูล ไม่มีสิทธิ์แก้โครงสร้าง
+6. สร้างไฟล์ `api/.env` พร้อม `AUTH_SECRET` แบบสุ่ม
+
+ทุกขั้นตอนตรวจสถานะก่อนลงมือ ถ้ามีอยู่แล้วจะข้ามให้ และรันซ้ำได้โดยไม่ลบข้อมูลที่มีอยู่
+ถ้ามีไฟล์ `api/.env` อยู่แล้ว สคริปต์จะไม่เขียนทับและไม่เปลี่ยนรหัสบัญชี MySQL ที่ใช้อยู่
+
+### บัญชีสำหรับเข้าทดลองใช้งาน
+
+| Role | อีเมล | รหัสผ่าน |
+|---|---|---|
+| Super Admin | superadmin@tkc-hotel.local | `TkcAdmin#2026!A7` |
+| ฝ่ายต้อนรับ (Reception) | reception@tkc-hotel.local | `TkcReception#2026!R8` |
+| ฝ่ายบัญชี (Accounting) | accounting@tkc-hotel.local | `TkcAccounting#2026!C9` |
+| แม่บ้าน (Housekeeping) | housekeeping@tkc-hotel.local | `TkcHousekeeping#2026!H6` |
+| ฝ่ายบริหาร (Management) | management@tkc-hotel.local | `TkcManagement#2026!M5` |
+| ลูกค้า (Customer) | สมัครสมาชิกใหม่เองได้จากหน้าเว็บ | ตั้งรหัสผ่านเองตอนสมัคร |
+
+บัญชีชุดนี้มีไว้สำหรับเครื่อง local และการสาธิตเท่านั้น ห้ามนำไปใช้บนระบบจริง
+
+### เอกสารประกอบ
+
+- `docs/TKC_Hotel_Data_Dictionary.xlsx` — พจนานุกรมข้อมูลครบ 19 ตาราง ระบุชนิดข้อมูล คีย์ ความหมาย และความสัมพันธ์ FK
+- `DATABASE-FUNCTIONS-README.md` — คู่มือ trace FR → BR → Entity → Table/Column → Query
+- `database/tkc_hotel.dbml` — ไฟล์ ERD เปิดดูได้ที่ dbdiagram.io
+
+ถ้า `npm run setup` แจ้งข้อผิดพลาด ดูหัวข้อ [แก้ปัญหาเบื้องต้น](#แก้ปัญหาเบื้องต้น) ท้ายไฟล์
+หัวข้อ 1 ถึง 10 ด้านล่างเป็นวิธีติดตั้งทีละขั้นด้วยมือ สำหรับผู้ที่ต้องการควบคุมแต่ละขั้นเอง
+
 ## โครงสร้างโปรเจกต์
 
 ```text
@@ -131,6 +179,22 @@ npm --version
 ```
 
 ## 1. เตรียมฐานข้อมูล MySQL
+
+> ถ้าใช้ `npm run setup` ตามหัวข้อ [เริ่มใช้งานบนเครื่องใหม่](#เริ่มใช้งานบนเครื่องใหม่-อ่านหัวข้อนี้ก่อน) แล้ว ข้ามหัวข้อ 1 ถึง 3 ได้เลย
+> สคริปต์สร้างฐานข้อมูล ตาราง ข้อมูลตั้งต้น บัญชีพนักงาน บัญชี `tkc_api` และไฟล์ `.env` ให้ครบแล้ว
+
+สำหรับเครื่องที่ยังไม่มีฐานข้อมูล ให้สร้างก่อนด้วยคำสั่งนี้ในบัญชีผู้ดูแล MySQL:
+
+```sql
+CREATE DATABASE IF NOT EXISTS tkc_hotel_dev
+CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+```
+
+จากนั้น import ไฟล์ตามลำดับนี้ลงฐานข้อมูล `tkc_hotel_dev`
+
+1. `database/schema.sql` — โครงสร้าง 19 ตาราง
+2. `database/seed.sql` — ประเภทห้อง ห้องพัก และบริการ
+3. `database/seed-employees.sql` — บัญชีพนักงาน 5 role
 
 เปิด MySQL Workbench และตรวจว่ามีฐานข้อมูล `tkc_hotel_dev` แล้ว จากนั้นสร้างผู้ใช้เฉพาะสำหรับ API โดยเปลี่ยน `YOUR_STRONG_PASSWORD` เป็นรหัสผ่านที่คาดเดายาก:
 

@@ -1,3 +1,21 @@
 .DS_Store
+
+# dependencies
+node_modules/
+
+# ไฟล์ตั้งค่าเฉพาะเครื่อง ห้ามขึ้น Git
+.env
+.env.*
+!.env.example
+!.env.test.example
+
+# ข้อมูลและหลักฐานที่เกิดจากการใช้งานจริงบนเครื่อง local
 /database/backups/
 /api/storage/
+
+# ไฟล์ชั่วคราวจากการพัฒนาและเครื่องมือภายนอก
+/tmp/
+/outputs/
+cookies.txt
+dbml-error.log
+.superpowers/
