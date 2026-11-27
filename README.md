@@ -41,6 +41,63 @@ npm start
 
 บัญชีชุดนี้มีไว้สำหรับเครื่อง local และการสาธิตเท่านั้น ห้ามนำไปใช้บนระบบจริง
 
+### ติดตั้งบน Windows
+
+4 คำสั่งด้านบนใช้ได้เหมือนกันบน Windows ไม่ต้องแก้อะไร แต่มี 6 เรื่องที่คนมักติด
+
+**1. ต้องใช้ MySQL 8.0 ขึ้นไป**
+โครงสร้างฐานข้อมูลใช้ collation `utf8mb4_0900_ai_ci` ซึ่งมีตั้งแต่ MySQL 8.0
+ถ้าลง MySQL 5.7 จะ import ไม่ผ่าน ดาวน์โหลด MySQL Community Server รุ่น 8.0 หรือ 8.4
+
+**2. ตรวจว่า MySQL ทำงานอยู่**
+เปิด Command Prompt แบบ Run as administrator แล้วสั่ง
+
+```bat
+net start MySQL80
+```
+
+ถ้าขึ้นว่าเริ่มทำงานอยู่แล้ว (already been started) แปลว่าพร้อมใช้งาน
+
+**3. ถ้า PowerShell ปฏิเสธคำสั่ง npm**
+อาการ: `npm cannot be loaded because running scripts is disabled on this system`
+วิธีที่ง่ายที่สุดคือใช้ **Command Prompt (cmd)** แทน PowerShell
+หรือถ้าต้องการใช้ PowerShell ต่อ ให้สั่งครั้งเดียวนี้
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+**4. ถ้าข้อความภาษาไทยแสดงเป็นตัวประหลาด**
+สคริปต์ติดตั้งแสดงผลเป็นภาษาไทย ถ้าใช้ `cmd.exe` รุ่นเก่าอาจเห็นเป็นสัญลักษณ์เพี้ยน
+ใช้ **Windows Terminal** หรือ **PowerShell** จะแสดงถูกต้อง หรือสั่งก่อนรัน
+
+```bat
+chcp 65001
+```
+
+**5. Windows Defender ถามเรื่อง Node.js ตอนรัน `npm start`**
+กด Cancel ได้ ไม่กระทบการใช้งาน เพราะเว็บเปิดที่ `localhost` บนเครื่องตัวเองเท่านั้น
+ไม่จำเป็นต้องเปิดให้เครื่องอื่นเข้าถึง
+
+**6. ถ้าพอร์ต 3000 ถูกใช้อยู่**
+หาโปรแกรมที่ใช้พอร์ตนั้นด้วย
+
+```bat
+netstat -ano | findstr :3000
+```
+
+หรือเปลี่ยนพอร์ตโดยแก้ `PORT=3001` ในไฟล์ `api\.env` แล้วเปิด <http://localhost:3001/>
+
+**หมายเหตุสำหรับหัวข้อติดตั้งด้วยมือ (หัวข้อ 1-10 ด้านล่าง)**
+
+| คำสั่งใน macOS | ใช้บน Windows |
+|---|---|
+| `cp .env.example .env` | `copy .env.example .env` |
+| `openssl rand -hex 32` | ไม่ต้องใช้ — `npm run setup` สร้าง `AUTH_SECRET` ให้เอง |
+
+ชื่อตารางในฐานข้อมูลเป็นแบบ `RoomType`, `Employee` MySQL บน Windows จะเก็บเป็นตัวพิมพ์เล็ก
+ทั้งหมดตามค่าเริ่มต้นของระบบ แต่การเรียกใช้ไม่สนตัวพิมพ์ใหญ่เล็ก ระบบจึงทำงานได้ตามปกติ
+
 ### เอกสารประกอบ
 
 - `docs/TKC_Hotel_Data_Dictionary.xlsx` — พจนานุกรมข้อมูลครบ 19 ตาราง ระบุชนิดข้อมูล คีย์ ความหมาย และความสัมพันธ์ FK

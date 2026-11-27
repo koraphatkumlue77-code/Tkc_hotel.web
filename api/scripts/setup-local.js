@@ -124,8 +124,17 @@ async function collectAdminCredentials(existingEnv) {
 
   console.log("  ต้องใช้บัญชีผู้ดูแล MySQL เพื่อสร้างฐานข้อมูล ใช้แค่ขั้นตอนติดตั้งนี้เท่านั้น");
   console.log("  มี 2 คำถาม ตอบแล้วกด Enter ทีละข้อ (รหัสผ่านจะแสดงบนจอ)");
-  console.log("  ถ้าไม่ต้องการให้รหัสแสดง ให้กด Ctrl+C แล้วรันแบบนี้แทน:");
-  console.log("    MYSQL_USER=root MYSQL_PASSWORD=รหัสของคุณ npm run setup");
+  console.log("  ถ้าไม่ต้องการให้รหัสแสดง ให้กด Ctrl+C แล้วตั้งค่าแบบนี้แทน:");
+  if (process.platform === "win32") {
+    console.log("    Command Prompt:  set MYSQL_USER=root");
+    console.log("                     set MYSQL_PASSWORD=รหัสของคุณ");
+    console.log("                     npm run setup");
+    console.log("    PowerShell:      $env:MYSQL_USER=\"root\"");
+    console.log("                     $env:MYSQL_PASSWORD=\"รหัสของคุณ\"");
+    console.log("                     npm run setup");
+  } else {
+    console.log("    MYSQL_USER=root MYSQL_PASSWORD=รหัสของคุณ npm run setup");
+  }
 
   const user = await ask("\n  [1/2] ชื่อผู้ใช้ MySQL (กด Enter = root): ", "root");
   const password = await ask(`  [2/2] รหัสผ่านของ "${user}": `);
@@ -377,7 +386,10 @@ async function main() {
       throw new Error(`MySQL ปฏิเสธบัญชี ${credentials.user} — ตรวจชื่อผู้ใช้และรหัสผ่านแล้วรันใหม่`);
     }
     if (error.code === "ECONNREFUSED") {
-      throw new Error(`ติดต่อ MySQL ที่ ${credentials.host}:${credentials.port} ไม่ได้ — เปิด MySQL Server ก่อนแล้วรันใหม่`);
+      const hint = process.platform === "win32"
+        ? ' เปิด Command Prompt แบบ Run as administrator แล้วสั่ง "net start MySQL80"'
+        : " เปิด MySQL Server ก่อนแล้วรันใหม่";
+      throw new Error(`ติดต่อ MySQL ที่ ${credentials.host}:${credentials.port} ไม่ได้ —${hint}`);
     }
     throw error;
   }

@@ -16,6 +16,11 @@ const publicRoot = path.resolve(
   "../.."
 );
 
+/**
+ * ยิง request ไปที่ app แล้วคืนผลลัพธ์ที่อ่าน body เก็บไว้แล้ว
+ * ต้องอ่าน body ให้จบก่อนปิดเซิร์ฟเวอร์ ไม่เช่นนั้นการอ่านทีหลังจะล้มเหลวด้วย error "terminated"
+ * เพราะ body เป็น stream ที่ผูกกับ socket ที่ถูกปิดไปแล้ว (ไฟล์ใหญ่อย่าง script.js เจอปัญหานี้)
+ */
 async function request(app, requestPath) {
   const server = app.listen(0);
   await new Promise((resolve, reject) => {
@@ -25,7 +30,14 @@ async function request(app, requestPath) {
 
   try {
     const { port } = server.address();
-    return await fetch(`http://127.0.0.1:${port}${requestPath}`);
+    const response = await fetch(`http://127.0.0.1:${port}${requestPath}`);
+    const body = await response.text();
+    return {
+      status: response.status,
+      headers: response.headers,
+      async text() { return body; },
+      async json() { return JSON.parse(body); }
+    };
   } finally {
     await new Promise((resolve, reject) => {
       server.close((error) => (error ? reject(error) : resolve()));

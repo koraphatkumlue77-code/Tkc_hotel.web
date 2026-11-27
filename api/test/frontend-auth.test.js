@@ -88,7 +88,9 @@ test("browser payment flow uses persistent proof, review, receipt, and summary A
   assert.match(html, /id="reception-payment-form"/);
   assert.match(html, /name="bookingCode"/);
   assert.match(html, /name="settlementAction"/);
-  assert.match(html, /name="reference"/);
+  // เลขรายการชำระเงินถูกสร้างฝั่งเซิร์ฟเวอร์อัตโนมัติ ไม่มีช่องให้พนักงานกรอกมือ
+  assert.doesNotMatch(html, /name="reference"/);
+  assert.match(source, /payment\.reference/);
   assert.match(html, /name="proof"/);
   assert.match(html, /id="reception-room-type-filter"/);
   assert.match(source, /\/api\/staff\/settlements\/preview/);
@@ -106,11 +108,14 @@ test("staff booking history loads live list and detail instead of fixed sample r
     readFile(path.join(root, "script.js"), "utf8"),
     readFile(path.join(root, "index.html"), "utf8")
   ]);
-  assert.ok(source.includes("/api/staff/bookings?page=1&limit=50"));
+  // URL ถูกประกอบด้วย URLSearchParams ไม่ได้เขียนเป็นข้อความตรงตัว
+  assert.match(source, /new URLSearchParams\(\{ page: '1', limit: '50' \}\)/);
+  assert.match(source, /apiFetch\(`\/api\/staff\/bookings\?\$\{params\}`\)/);
   assert.match(source, /apiFetch\(`\/api\/staff\/bookings\/\$\{bookingId\}`/);
   assert.match(source, /renderStaffBookingHistory/);
   assert.match(source, /booking\.customer\.fullName/);
-  assert.match(source, /ค่าบริการที่เก็บตอน Check-out/);
+  // ป้ายกำกับยอดค่าบริการตอน Check-out เปลี่ยนถ้อยคำเป็น "ค่าบริการเสริม"
+  assert.match(source, /ค่าบริการเสริม/);
   assert.match(source, /booking\.services/);
   assert.match(source, /booking\.tours/);
   assert.match(html, /id="reception-booking-list"/);

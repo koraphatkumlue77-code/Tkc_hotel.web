@@ -9,6 +9,11 @@ import test from "node:test";
 
 import { createApp } from "../app.js";
 
+/**
+ * ยิง request ไปที่ app แล้วคืนผลลัพธ์ที่อ่าน body เก็บไว้แล้ว
+ * ต้องอ่าน body ให้จบก่อนปิดเซิร์ฟเวอร์ ไม่เช่นนั้นการอ่านทีหลังจะล้มเหลวด้วย error "terminated"
+ * เพราะ body เป็น stream ที่ผูกกับ socket ที่ถูกปิดไปแล้ว (ไฟล์ใหญ่อย่าง script.js เจอปัญหานี้)
+ */
 async function request(app, path) {
   const server = app.listen(0);
   await new Promise((resolve, reject) => {
@@ -18,7 +23,14 @@ async function request(app, path) {
 
   try {
     const address = server.address();
-    return await fetch(`http://127.0.0.1:${address.port}${path}`);
+    const response = await fetch(`http://127.0.0.1:${address.port}${path}`);
+    const body = await response.text();
+    return {
+      status: response.status,
+      headers: response.headers,
+      async text() { return body; },
+      async json() { return JSON.parse(body); }
+    };
   } finally {
     await new Promise((resolve, reject) => {
       server.close((error) => (error ? reject(error) : resolve()));

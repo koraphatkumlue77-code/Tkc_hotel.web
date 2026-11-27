@@ -6,7 +6,7 @@
 
 import "dotenv/config";
 
-import { createWriteStream } from "node:fs";
+import { createWriteStream, existsSync } from "node:fs";
 import { mkdir, readFile, link, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { spawn } from "node:child_process";
@@ -14,7 +14,36 @@ import { randomUUID } from "node:crypto";
 import { pipeline } from "node:stream/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const MYSQLDUMP_PATH = "/usr/local/mysql/bin/mysqldump";
+/**
+ * หา mysqldump ให้ใช้ได้ทั้ง macOS, Windows และ Linux
+ * ลำดับการค้นหา: ตัวแปรแวดล้อม MYSQLDUMP_PATH → ตำแหน่งติดตั้งมาตรฐานของแต่ละระบบ → PATH
+ * ถ้าไม่พบไฟล์ในตำแหน่งมาตรฐาน จะคืนชื่อคำสั่งเปล่าเพื่อให้ระบบหาเองจาก PATH
+ */
+function resolveMysqldumpPath() {
+  const fromEnvironment = process.env.MYSQLDUMP_PATH?.trim();
+  if (fromEnvironment) return fromEnvironment;
+
+  const candidates = process.platform === "win32"
+    ? [
+        "C:\\Program Files\\MySQL\\MySQL Server 8.4\\bin\\mysqldump.exe",
+        "C:\\Program Files\\MySQL\\MySQL Server 8.0\\bin\\mysqldump.exe"
+      ]
+    : [
+        "/usr/local/mysql/bin/mysqldump",
+        "/opt/homebrew/bin/mysqldump",
+        "/usr/bin/mysqldump",
+        "/usr/local/bin/mysqldump"
+      ];
+
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) return candidate;
+  }
+
+  // ให้ระบบปฏิบัติการหาจาก PATH เอง ถ้าไม่พบจะได้ error ENOENT ที่สื่อความหมาย
+  return process.platform === "win32" ? "mysqldump.exe" : "mysqldump";
+}
+
+const MYSQLDUMP_PATH = resolveMysqldumpPath();
 const REPOSITORY_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../.."

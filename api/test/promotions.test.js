@@ -21,6 +21,8 @@ test("promotion and attraction contracts normalize safe catalog input", () => {
     name: " Sunset Beach ", description: " Walk from hotel ", season: "all year",
     imageReference: "/images/sunset.jpg", schedule: { opens: "18:00" }, visible: true, active: true
   }), {
+    // ไม่ส่ง tripType มา contract จึงคืน tripType: null (เพิ่มมาพร้อมระบบทัวร์)
+    tripType: null,
     name: "Sunset Beach", description: "Walk from hotel", season: "all year",
     imageReference: "/images/sunset.jpg", schedule: { opens: "18:00" }, visible: true, active: true
   });
