@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/promotions/routes.js
+ * หน้าที่: ประกาศ HTTP endpoints ของโมดูล โปรโมชั่น
+ * ลำดับการทำงาน: รับ Request → middleware/validation → service → ส่ง Response
+ */
+
 // HTTP endpoints แยกสิทธิ์: Management ดูแลโปรโมชัน, Superadmin ดูแลสถานที่ท่องเที่ยว
 import { Router } from "express";
 import { requireRoles } from "../auth/session.js";

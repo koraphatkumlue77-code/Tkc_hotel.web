@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/auth/service.js
+ * หน้าที่: กฎธุรกิจของโมดูล การยืนยันตัวตนและ Session
+ * ลำดับการทำงาน: รับข้อมูลที่ตรวจแล้ว → ตรวจสิทธิ์/กฎธุรกิจ → เรียก repository
+ */
+
 import bcrypt from "bcryptjs";
 
 import { ApiError } from "../../middleware/errors.js";

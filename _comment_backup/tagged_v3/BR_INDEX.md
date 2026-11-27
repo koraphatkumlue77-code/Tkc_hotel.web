@@ -1,0 +1,79 @@
+# สารบัญ BR → Query ในโค้ด
+
+วิธีค้น: VS Code กด Cmd+Shift+F → เปิดปุ่ม ab (Match Whole Word) → พิมพ์ `BR-4`
+
+คัดลอก SQL ไปรันในแอป MySQL ได้ แต่ต้องแทน `?` และ `${...}` ด้วยค่าจริงก่อน
+
+- **BR-1 ข้อมูลห้องในระบบ (REQ-01)** → `api/modules/rooms/repository.js:254`
+- **BR-2 หน้าแสดงประเภทห้อง (REQ-01)** → `api/modules/rooms/repository.js:11`
+- **BR-3 รหัสห้องในหน้าสถานะห้อง (REQ-01)** → `api/modules/rooms/repository.js:127`
+- **BR-4 หน้าสถานะห้องของต้อนรับ (REQ-01)** → `api/modules/rooms/repository.js:127`
+- **BR-5 คิวงานแม่บ้านอัตโนมัติ (REQ-10)** → `api/modules/room-operations/repository.js:8`
+- **BR-6 ค้นห้องว่างตามช่วงวัน (REQ-01)** → `api/modules/rooms/repository.js:26`
+- **BR-7 ตรวจจำนวนคนตอนจอง (REQ-01)** → `api/modules/bookings/repository.js:863`
+- **BR-8 หน้าการจองของฉัน (REQ-03)** → `api/modules/bookings/repository.js:380`
+- **BR-9 ฟอร์มเลือกวันเข้าออก (REQ-02)** → `api/modules/bookings/repository.js:37`
+- **BR-10 ตะกร้าจองหลายห้อง (REQ-02)** → `api/modules/bookings/repository.js:67`
+- **BR-11 ประวัติการใช้ห้อง (REQ-02)** → `api/modules/stays/repository.js:67`
+- **BR-12 ระบบกันจองทับซ้อน (REQ-01)** → `api/modules/bookings/repository.js:899`
+- **BR-13 ฟอร์ม Check-in ของต้อนรับ (REQ-07)** → `api/modules/payments/repository.js:541`
+- **BR-14 ทุกการเข้าพักมีรหัสจอง (REQ-07)** → `api/modules/payments/repository.js:433`
+- **BR-15 หน้าตรวจสลิปของบัญชี (REQ-05)** → `api/modules/payments/repository.js:197`
+- **BR-16 มัดจำและยอดคงเหลือ (REQ-05)** → `api/modules/bookings/repository.js:494`
+- **BR-17 หน้าเลือกบริการเสริม (REQ-08)** → `api/modules/services/repository.js:11`
+- **BR-18 รายการบริการในใบจอง (REQ-08)** → `api/modules/bookings/repository.js:458`
+- **BR-19 แผงงานแยกตามบทบาท (REQ-12)** → `api/modules/auth/repository.js:54`
+- **BR-20 หน้าจัดการพนักงาน (REQ-12)** → `api/modules/employees/repository.js:29`
+- **BR-21 ข้อมูลพนักงานในระบบ (REQ-12)** → `api/modules/employees/repository.js:10`
+- **BR-22 ชื่อผู้ทำในทุกรายการ (REQ-12)** → `api/modules/auth/repository.js:172`
+- **BR-23 หน้าประวัติของฝ่ายบริหาร (REQ-12)** → `api/modules/audit/repository.js:21`
+- **BR-24 ล็อกอินก่อนจองออนไลน์ (REQ-03)** → `api/modules/auth/repository.js:46`
+- **BR-25 ฟอร์มข้อมูลผู้จอง (REQ-03)** → `api/modules/auth/repository.js:11`
+- **BR-26 ฟอร์มผู้ร่วมทริป (REQ-09)** → `api/modules/tours/repository.js:112`
+- **BR-27 กันห้องตั้งแต่กดจอง (REQ-02)** → `api/modules/bookings/repository.js:67`
+- **BR-28 ปุ่มจัดห้องของ Superadmin (REQ-07)** → `api/modules/stays/repository.js:67`
+- **BR-29 ปุ่มเปลี่ยนห้อง (REQ-07)** → `api/modules/stays/repository.js:63`
+- **BR-30 ย้ายห้องฉุกเฉิน (REQ-07)** → `api/modules/stays/repository.js:177`
+- **BR-31 Walk-in (REQ-07)** → `api/modules/bookings/repository.js:771`
+- **BR-33 สรุปยอดในหน้าจอง (REQ-04)** → `api/modules/bookings/repository.js:37`
+- **BR-34 ตัวเลือกมัดจำ 20/40/100% (REQ-04)** → `api/modules/bookings/repository.js:37`
+- **BR-35 เก็บยอดตอน Check-in (REQ-05)** → `api/modules/payments/repository.js:505`
+- **BR-36 อัปโหลดสลิปและบัญชีตรวจ (REQ-05)** → `api/modules/payments/repository.js:42`
+- **BR-37 นับเวลากันห้องในใบจอง (REQ-05)** → `api/modules/bookings/repository.js:37`
+- **BR-38 สถานะรอตรวจสอบ (REQ-05)** → `api/modules/payments/repository.js:290`
+- **BR-40 รวบเก็บเงินตอน Check-out (REQ-08)** → `api/modules/payments/repository.js:505`
+- **BR-41 สระว่ายน้ำรวมค่าห้อง ไม่คิดเงินเพิ่ม (REQ-08)** → `api/modules/services/repository.js:11`
+- **BR-42 หน้าจองรอบใช้บริการ (REQ-08)** → `api/modules/services/repository.js:51`
+- **BR-43 เลือกวันอาหารเช้า (REQ-08)** → `api/modules/bookings/repository.js:121`
+- **BR-44 ชุดบริการเดียวทั้งใบจอง (REQ-08)** → `api/modules/services/repository.js:262`
+- **BR-45 ต้อนรับเพิ่มบริการหลัง Check-in (REQ-08)** → `api/modules/services/repository.js:130`
+- **BR-46 หน้าจองทริป (REQ-09)** → `api/modules/tours/repository.js:11`
+- **BR-47 รอบสร้างอัตโนมัติ (REQ-09)** → `api/modules/tours/repository.js:51`
+- **BR-48 แสดงที่ว่างแต่ละรอบ (REQ-09)** → `api/modules/tours/repository.js:11`
+- **BR-49 แสดงราคาเป็น ฟรี (REQ-09)** → `api/modules/tours/repository.js:166`
+- **BR-50 จองไม่ครบถือว่าไม่สำเร็จ (REQ-09)** → `api/modules/tours/repository.js:152`
+- **BR-51 ยอดชำระไม่เปลี่ยน (REQ-09)** → `api/modules/tours/repository.js:229`
+- **BR-52 ยกเลิกรอบทริป (REQ-09)** → `api/modules/tours/repository.js:204`
+- **BR-53 หน้าจัดการโปรโมชั่น (REQ-04)** → `api/modules/promotions/repository.js:8`
+- **BR-54 คำนวณส่วนลดทีละชั้น (REQ-04)** → `api/modules/bookings/repository.js:96`
+- **BR-55 ส่วนลดติดอยู่กับใบจอง (REQ-04)** → `api/modules/bookings/repository.js:484`
+- **BR-56 ปุ่มยกเลิกก่อนวันเข้าพัก (REQ-06)** → `api/modules/bookings/repository.js:569`
+- **BR-57 ระบบห้ามยกเลิกย้อนหลัง No-show ไม่คืนเงิน (REQ-06)** → `api/modules/stays/repository.js:151`
+- **BR-58 ยกเลิกบริการเสริม (REQ-06)** → `api/modules/services/repository.js:115`
+- **BR-59 ทริปไม่มียอดคืน (REQ-06)** → `api/modules/tours/repository.js:191`
+- **BR-60 คำขอคืนเงินรายการเดียว (REQ-06)** → `api/modules/refunds/repository.js:15`
+- **BR-61 3 หน้าจอ ขอ อนุมัติ จ่าย: ขอคืนเงิน (REQ-06)** → `api/modules/refunds/repository.js:20`
+- **BR-61 3 หน้าจอ ขอ อนุมัติ จ่าย: จ่ายคืน (REQ-06)** → `api/modules/refunds/repository.js:61`
+- **BR-61 3 หน้าจอ ขอ อนุมัติ จ่าย: อนุมัติ (REQ-06)** → `api/modules/refunds/repository.js:41`
+- **BR-62 ปุ่ม No-show ของต้อนรับ (REQ-07)** → `api/modules/stays/repository.js:151`
+- **BR-63 แจ้งมาถึงล่าช้า (REQ-07)** → `api/modules/bookings/repository.js:648`
+- **BR-65 หน้างานแม่บ้าน (REQ-10)** → `api/modules/room-operations/repository.js:27`
+- **BR-66 ฟอร์มแนบรูปของแม่บ้าน (REQ-10)** → `api/modules/room-operations/repository.js:47`
+- **BR-67 ปุ่มปิดห้องของบริหาร (REQ-10)** → `api/modules/room-operations/repository.js:80`
+- **BR-68 ปุ่มเปิดห้องของบริหาร (REQ-10)** → `api/modules/room-operations/repository.js:96`
+- **BR-69 ประวัติรายห้อง (REQ-10)** → `api/modules/room-operations/repository.js:107`
+- **BR-70 ฟอร์มรีวิวหลัง Check-out (REQ-11)** → `api/modules/reviews/repository.js:20`
+- **BR-71 ระบบตรวจสิทธิ์รีวิว (REQ-11)** → `api/modules/reviews/repository.js:15`
+- **BR-72 ปุ่มซ่อนรีวิวของ Superadmin (REQ-11)** → `api/modules/reviews/repository.js:31`
+- **BR-73 สถานที่ท่องเที่ยว (REQ-11)** → `api/modules/promotions/repository.js:44`
+- **BR-74 หน้าต่างแชทในเว็บ (REQ-11)** → `api/modules/chat/repository.js:44`

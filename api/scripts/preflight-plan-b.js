@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/scripts/preflight-plan-b.js
+ * หน้าที่: ตรวจข้อมูลก่อนรัน PLAN B migration
+ * ลำดับการทำงาน: โหลดกฎ preflight → รัน query แบบอ่านอย่างเดียว → รายงานสิ่งที่ต้องแก้
+ */
+
 import "dotenv/config";
 
 import { pathToFileURL } from "node:url";

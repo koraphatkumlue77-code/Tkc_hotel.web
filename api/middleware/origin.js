@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/middleware/origin.js
+ * หน้าที่: ป้องกันคำขอเปลี่ยนข้อมูลจาก origin อื่น
+ * ลำดับการทำงาน: ตรวจ Origin/Host → อนุญาต same-origin → ปฏิเสธ cross-site request
+ */
+
 import { ApiError } from "./errors.js";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);

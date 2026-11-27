@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/integration/collaboration.test.js
+ * หน้าที่: Integration test ที่ทดสอบ API ร่วมกับฐานข้อมูลจริง
+ * ลำดับการทำงาน: เตรียมฐานข้อมูลทดสอบ → เรียก HTTP API → ตรวจ response/ข้อมูล → cleanup
+ */
+
 import assert from "node:assert/strict";
 import test from "node:test";
 import path from "node:path";
@@ -11,7 +17,7 @@ import { configFromEnvironment, resetTestDatabase } from "../scripts/reset-test-
 const API_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 loadEnvironment({ path: path.join(API_ROOT, ".env.test") });
 
-test("checked-out owner reviews once and Superadmin moderation removes it publicly", async () => {
+test("checked-out owner reviews once and Superadmin moderation removes it publicly", async () => {  // TC-44 [หน้า: ลูกค้า: รีวิว] ลูกค้าที่ Check-out แล้วรีวิวได้ครั้งเดียว Superadmin ซ่อนรีวิวได้
   const fixture = await createFixture();
   try {
     const customer = await fixture.customer("review.owner@example.test", "REVIEW-OWNER");
@@ -33,7 +39,7 @@ test("checked-out owner reviews once and Superadmin moderation removes it public
   } finally { await fixture.close(); }
 });
 
-test("customer and Reception chat is owner-scoped and marks incoming messages read", async () => {
+test("customer and Reception chat is owner-scoped and marks incoming messages read", async () => {  // TC-45 [หน้า: ลูกค้า: แชท] แชทลูกค้า–Reception เห็นเฉพาะของตัวเอง อ่านแล้วขึ้นสถานะ
   const fixture = await createFixture();
   try {
     const customer = await fixture.customer("chat.owner@example.test", "CHAT-OWNER");
@@ -55,7 +61,7 @@ test("customer and Reception chat is owner-scoped and marks incoming messages re
   } finally { await fixture.close(); }
 });
 
-test("employee management hashes passwords, protects Superadmin, and appears in filtered audit", async () => {
+test("employee management hashes passwords, protects Superadmin, and appears in filtered audit", async () => {  // TC-46 [หน้า: Superadmin: จัดการพนักงาน] จัดการพนักงาน: hash รหัสผ่าน ป้องกัน Superadmin และบันทึก Audit
   const fixture = await createFixture();
   try {
     const manager = await fixture.employee("employee.manager@example.test", "MANAGEMENT");

@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/db.js
+ * หน้าที่: สร้าง MySQL connection pool และตรวจสุขภาพฐานข้อมูล
+ * ลำดับการทำงาน: ตรวจ environment → สร้าง pool → ping/query เพื่อยืนยันการเชื่อมต่อ
+ */
+
 // การเชื่อมต่อ MySQL ตั้งค่า DB_HOST/DB_USER/DB_PASSWORD/DB_NAME จาก api/.env ที่ createDatabasePool อ่าน
 import mysql from "mysql2/promise";
 

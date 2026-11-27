@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/integration/services.test.js
+ * หน้าที่: Integration test ที่ทดสอบ API ร่วมกับฐานข้อมูลจริง
+ * ลำดับการทำงาน: เตรียมฐานข้อมูลทดสอบ → เรียก HTTP API → ตรวจ response/ข้อมูล → cleanup
+ */
+
 import assert from "node:assert/strict";
 import test from "node:test";
 import path from "node:path";
@@ -13,7 +19,7 @@ import { configFromEnvironment, resetTestDatabase } from "../scripts/reset-test-
 const API_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 loadEnvironment({ path: path.join(API_ROOT, ".env.test") });
 
-test("public service catalog comes from MySQL and excludes tours", async () => {
+test("public service catalog comes from MySQL and excludes tours", async () => {  // TC-31 [หน้า: ลูกค้า: สิ่งอำนวยความสะดวก] แคตตาล็อกบริการโหลดจาก MySQL และไม่รวมทัวร์
   const fixture = await createFixture();
   try {
     const response = await fetch(`${fixture.baseUrl}/api/services`);
@@ -27,7 +33,7 @@ test("public service catalog comes from MySQL and excludes tours", async () => {
   }
 });
 
-test("customer adds and cancels a server-priced booking service", async () => {
+test("customer adds and cancels a server-priced booking service", async () => {  // TC-32 [หน้า: ลูกค้า: สิ่งอำนวยความสะดวก] ลูกค้าเพิ่ม/ยกเลิกบริการ ราคาคิดฝั่ง server
   const fixture = await createFixture();
   try {
     const owner = await fixture.customer("service.owner@example.test", "SERVICE-OWNER");
@@ -66,7 +72,7 @@ test("customer adds and cancels a server-priced booking service", async () => {
   }
 });
 
-test("customer books per-person facility rounds with live hold, guest, schedule, and capacity rules", async () => {
+test("customer books per-person facility rounds with live hold, guest, schedule, and capacity rules", async () => {  // TC-33 [หน้า: ลูกค้า: สิ่งอำนวยความสะดวก] จองรอบสิ่งอำนวยความสะดวกรายคน ตรวจ hold ผู้เข้าพัก ตาราง ความจุ
   const fixture = await createFixture();
   try {
     const owner = await fixture.customer("service.rounds@example.test", "SERVICE-ROUNDS");
@@ -152,7 +158,7 @@ test("customer books per-person facility rounds with live hold, guest, schedule,
   }
 });
 
-test("concurrent facility requests cannot exceed the final shared seat", async () => {
+test("concurrent facility requests cannot exceed the final shared seat", async () => {  // TC-34 [หน้า: ลูกค้า: สิ่งอำนวยความสะดวก] จองสิ่งอำนวยความสะดวกพร้อมกัน ไม่เกินที่นั่งสุดท้าย
   const fixture = await createFixture();
   try {
     const seedCustomer = await fixture.customer("service.capacity.seed@example.test", "SERVICE-CAP-SEED");
@@ -187,7 +193,7 @@ test("concurrent facility requests cannot exceed the final shared seat", async (
   }
 });
 
-test("Reception adds a post-Check-in service for Check-out settlement idempotently", async () => {
+test("Reception adds a post-Check-in service for Check-out settlement idempotently", async () => {  // TC-35 [หน้า: ต้อนรับ: เพิ่มบริการหลัง Check-in] Reception เพิ่มบริการหลัง Check-in แล้วไปคิดเงินตอน Check-out
   const fixture = await createFixture();
   try {
     const owner = await fixture.customer("service.stay@example.test", "SERVICE-STAY");

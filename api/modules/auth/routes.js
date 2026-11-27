@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/auth/routes.js
+ * หน้าที่: ประกาศ HTTP endpoints ของโมดูล การยืนยันตัวตนและ Session
+ * ลำดับการทำงาน: รับ Request → middleware/validation → service → ส่ง Response
+ */
+
 // HTTP endpoints สำหรับสมัคร/เข้าสู่ระบบ/โปรไฟล์; SQL บัญชีอยู่ใน repository.js
 import { Router } from "express";
 

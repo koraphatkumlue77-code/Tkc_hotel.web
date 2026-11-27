@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/middleware/validation.js
+ * หน้าที่: ฟังก์ชัน validation ที่ทุกโมดูลใช้ร่วมกัน
+ * ลำดับการทำงาน: ตรวจชนิด/รูปแบบ → normalize ค่า → โยน ApiError เมื่อข้อมูลไม่ถูกต้อง
+ */
+
 import { ApiError } from "./errors.js";
 
 export function requireString(name, value, { min = 1, max = 255 } = {}) {

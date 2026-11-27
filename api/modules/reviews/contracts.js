@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/reviews/contracts.js
+ * หน้าที่: ตรวจสอบและแปลงข้อมูล Request ของโมดูล รีวิว
+ * ลำดับการทำงาน: รับข้อมูลดิบ → validate/normalize → คืนข้อมูลที่ service ใช้ได้
+ */
+
 import { ApiError } from "../../middleware/errors.js";
 import { requireObject, requireString } from "../../middleware/validation.js";
 export function reviewInput(body) { const value=requireObject(body); if(!Number.isInteger(value.rating)||value.rating<1||value.rating>5) invalid("rating"); return {rating:value.rating,content:requireString("content",value.content,{max:2000})}; }

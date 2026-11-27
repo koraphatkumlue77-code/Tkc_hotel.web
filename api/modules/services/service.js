@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/services/service.js
+ * หน้าที่: กฎธุรกิจของโมดูล บริการเสริม
+ * ลำดับการทำงาน: รับข้อมูลที่ตรวจแล้ว → ตรวจสิทธิ์/กฎธุรกิจ → เรียก repository
+ */
+
 import { routeId } from "../payments/contracts.js";
 import { serviceRoundsQuery, serviceSelection, staffServiceSelection } from "./contracts.js";
 

@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/promotions/service.js
+ * หน้าที่: กฎธุรกิจของโมดูล โปรโมชั่น
+ * ลำดับการทำงาน: รับข้อมูลที่ตรวจแล้ว → ตรวจสิทธิ์/กฎธุรกิจ → เรียก repository
+ */
+
 import { routeId } from "../payments/contracts.js";
 import { attractionInput, promotionInput } from "./contracts.js";
 

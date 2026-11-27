@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/scripts/reset-test-db.js
+ * หน้าที่: สร้างฐานข้อมูลทดสอบใหม่จาก schema และ seed
+ * ลำดับการทำงาน: ตรวจ environment → ล้าง test DB → โหลด schema/seed → ปิด connection
+ */
+
 import { config as loadEnvironment } from "dotenv";
 import { readFile } from "node:fs/promises";
 import path from "node:path";

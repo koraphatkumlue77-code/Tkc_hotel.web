@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/middleware/errors.js
+ * หน้าที่: กำหนด ApiError, request ID และ error response กลาง
+ * ลำดับการทำงาน: สร้าง request ID → แปลง error ที่รู้จัก → ซ่อนรายละเอียดภายใน
+ */
+
 import crypto from "node:crypto";
 
 export class ApiError extends Error {

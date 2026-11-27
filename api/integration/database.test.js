@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/integration/database.test.js
+ * หน้าที่: Integration test ที่ทดสอบ API ร่วมกับฐานข้อมูลจริง
+ * ลำดับการทำงาน: เตรียมฐานข้อมูลทดสอบ → เรียก HTTP API → ตรวจ response/ข้อมูล → cleanup
+ */
+
 import assert from "node:assert/strict";
 import { config as loadEnvironment } from "dotenv";
 import { readFile } from "node:fs/promises";
@@ -16,7 +22,7 @@ const API_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 const REPOSITORY_ROOT = path.resolve(API_ROOT, "..");
 loadEnvironment({ path: path.join(API_ROOT, ".env.test") });
 
-test("real MySQL legacy preflight and deterministic reset", async (context) => {
+test("real MySQL legacy preflight and deterministic reset", async (context) => {  // TC-47 [หน้า: ระบบ: ฐานข้อมูล] Preflight ฐานข้อมูลจริง และ reset ฐานทดสอบได้ผลเหมือนเดิมทุกครั้ง
   const config = configFromEnvironment();
   const connection = await mysql.createConnection({ ...config, multipleStatements: true });
 

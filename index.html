@@ -1,4 +1,16 @@
 <!doctype html>
+<!--
+  ============================================================
+  โครงสร้างไฟล์ index.html
+  1. HEAD                    metadata, font, style.css และ script.js
+  2. SVG LIBRARY             ไอคอนที่เรียกใช้ซ้ำด้วย <use>
+  3. PUBLIC SITE             หน้าลูกค้า ค้นหาห้อง บริการ รีวิว และแชต
+  4. STAFF SYSTEM            ระบบหลังบ้านแยกตามบทบาทพนักงาน
+  5. DIALOGS / MODALS        Login, Register, Booking, Payment และงานห้อง
+  หมายเหตุ: โครงสร้างหน้าจออยู่ไฟล์นี้ การทำงานอยู่ใน script.js
+  และรูปแบบการแสดงผลอยู่ใน style.css
+  ============================================================
+-->
 <html lang="th">
 <head>
   <meta charset="UTF-8">
@@ -9,10 +21,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- โหลดไฟล์ CSS และ JS: style.css = รูปแบบการแสดงผล, script.js = ตรรกะทั้งหมด (defer = โหลดหลัง HTML) -->
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+  <script src="i18n.js" defer></script>  <!-- สลับภาษา TH/EN (ปุ่ม #language ที่หัวเว็บ) -->
 </head>
 <body>
+  <!-- คลังไอคอน SVG: ประกาศครั้งเดียวและอ้างอิงด้วย ID ในส่วนต่าง ๆ ของหน้า -->
   <svg class="svg-library" xmlns="http://www.w3.org/2000/svg">
     <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
     <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 6 6"/></symbol>
@@ -200,6 +216,8 @@
         <h2>ช่วงเวลาดี ๆ จากผู้เข้าพัก</h2>
         <p class="demo-note">รีวิวจากผู้เข้าพักที่ Check-out แล้ว</p>
         <div class="review-grid" id="public-review-list">
+
+  <!-- ═══ FOOTER: ข้อมูลโรงแรม, ลิงก์สำคัญ, ลิขสิทธิ์ ═══ -->
           <blockquote><span class="stars" aria-label="5 ดาว">★★★★★</span><p>“ห้องพักสบาย บรรยากาศเงียบสงบ เหมาะกับการมาพักผ่อนมากค่ะ”</p><footer>คุณพลอย · Standard Room</footer></blockquote>
           <blockquote><span class="stars" aria-label="5 ดาว">★★★★★</span><p>“พนักงานดูแลดี มีพื้นที่ให้ครอบครัวได้ใช้เวลาร่วมกัน”</p><footer>คุณธนา · Family Room</footer></blockquote>
         </div>
@@ -1056,6 +1074,77 @@
         <button type="button" id="confirm-facility" class="btn-dark-pill">ยืนยันการจอง</button>
       </div>
     </section>
+  </dialog>
+
+  <!-- ==================== PROMOTION EDIT DIALOG ==================== -->
+  <dialog id="promotion-edit-dialog" class="custom-login-modal" aria-labelledby="promotion-edit-heading">
+    <button type="button" class="modal-circle-close" data-close aria-label="ปิด">✕</button>
+    <div class="login-header-custom">
+      <p class="profile-dialog-eyebrow">PROMOTION</p>
+      <h2 id="promotion-edit-heading">แก้ไขโปรโมชัน</h2>
+    </div>
+    <form id="promotion-edit-form" class="login-form-body">
+      <input type="hidden" id="promo-edit-id">
+      <div class="promo-form-grid">
+        <div class="login-input-group">
+          <label for="promo-edit-code">รหัสโปรโมชัน</label>
+          <input type="text" id="promo-edit-code" required>
+        </div>
+        <div class="login-input-group">
+          <label for="promo-edit-discount">ส่วนลด (%)</label>
+          <input type="number" id="promo-edit-discount" step="0.01" min="0" max="100" required>
+        </div>
+      </div>
+      <div class="login-input-group">
+        <label for="promo-edit-name">ชื่อโปรโมชัน</label>
+        <input type="text" id="promo-edit-name" required>
+      </div>
+      <div class="login-input-group">
+        <label for="promo-edit-priority">ลำดับการใช้</label>
+        <input type="number" id="promo-edit-priority" min="0" value="0">
+      </div>
+      <div class="promo-form-grid">
+        <div class="login-input-group">
+          <label for="promo-edit-valid-from">เริ่มใช้</label>
+          <input type="datetime-local" id="promo-edit-valid-from">
+        </div>
+        <div class="login-input-group">
+          <label for="promo-edit-valid-until">สิ้นสุด</label>
+          <input type="datetime-local" id="promo-edit-valid-until">
+        </div>
+      </div>
+      <div class="promo-toggle-row">
+        <label class="promo-switch">
+          <input type="checkbox" id="promo-edit-active" checked>
+          <span class="promo-switch-track"></span>
+        </label>
+        <span class="promo-toggle-label">เปิดใช้งาน</span>
+      </div>
+      <p id="promo-edit-error" class="login-error-text" role="alert" hidden></p>
+      <div class="promo-dialog-actions">
+        <button type="button" class="promo-btn-cancel" onclick="$('#promotion-edit-dialog').close()">ยกเลิก</button>
+        <button type="submit" class="submit-login-btn">บันทึกการแก้ไข</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ==================== PROMOTION DELETE CONFIRM DIALOG ==================== -->
+  <dialog id="promotion-delete-dialog" class="custom-login-modal" aria-labelledby="promotion-delete-heading">
+    <button type="button" class="modal-circle-close" data-close aria-label="ปิด">✕</button>
+    <div class="login-header-custom">
+      <p class="profile-dialog-eyebrow">DELETE</p>
+      <h2 id="promotion-delete-heading">ลบโปรโมชัน</h2>
+    </div>
+    <div class="promo-delete-body">
+      <p class="promo-delete-warn">⚠️ คุณต้องการลบโปรโมชันนี้หรือไม่?</p>
+      <p class="promo-delete-info" id="promo-delete-info"></p>
+      <p class="promo-delete-note">การลบไม่สามารถย้อนคืนได้</p>
+      <input type="hidden" id="promo-delete-id">
+      <div class="promo-dialog-actions">
+        <button type="button" class="promo-btn-cancel" onclick="$('#promotion-delete-dialog').close()">ยกเลิก</button>
+        <button type="button" class="promo-btn-danger" id="promo-delete-confirm">ลบโปรโมชัน</button>
+      </div>
+    </div>
   </dialog>
 
   <div id="toast" class="toast" role="status" hidden></div>

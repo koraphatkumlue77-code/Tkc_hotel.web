@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/server.js
+ * หน้าที่: จุดเริ่มต้นของ Web/API server
+ * ลำดับการทำงาน: โหลด .env → สร้าง config/pool/app → listen ที่ localhost
+ */
+
 // จุดเริ่ม server: โหลด .env, สร้าง MySQL pool, ลงทะเบียน app และเสิร์ฟหน้าเว็บ/API
 import "dotenv/config";
 

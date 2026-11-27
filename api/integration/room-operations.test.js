@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/integration/room-operations.test.js
+ * หน้าที่: Integration test ที่ทดสอบ API ร่วมกับฐานข้อมูลจริง
+ * ลำดับการทำงาน: เตรียมฐานข้อมูลทดสอบ → เรียก HTTP API → ตรวจ response/ข้อมูล → cleanup
+ */
+
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdtemp, readdir } from "node:fs/promises";
@@ -14,7 +20,7 @@ const API_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 const PNG = Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,1,2,3]);
 loadEnvironment({ path: path.join(API_ROOT, ".env.test") });
 
-test("cleaning completion respects an active closure and reopen restores availability", async () => {
+test("cleaning completion respects an active closure and reopen restores availability", async () => {  // TC-25 [หน้า: แม่บ้าน: ทำความสะอาด] ทำความสะอาดเสร็จไม่เปิดห้องที่ยังปิดซ่อม และเปิดห้องคืนได้
   const fixture = await createFixture();
   try {
     const housekeeping = await fixture.employee("ops.housekeeping@example.test", "HOUSEKEEPING");
@@ -38,7 +44,7 @@ test("cleaning completion respects an active closure and reopen restores availab
   } finally { await fixture.close(); }
 });
 
-test("damage photos stay private and review/resolve events preserve the report", async () => {
+test("damage photos stay private and review/resolve events preserve the report", async () => {  // TC-26 [หน้า: แม่บ้าน: แจ้งความเสียหาย] รูปความเสียหายเป็นไฟล์ส่วนตัว ตรวจ/แก้ไขแล้วเก็บประวัติ
   const fixture = await createFixture();
   try {
     const housekeeping = await fixture.employee("ops.damage.housekeeping@example.test", "HOUSEKEEPING");
@@ -64,7 +70,7 @@ test("damage photos stay private and review/resolve events preserve the report",
   } finally { await fixture.close(); }
 });
 
-test("concurrent closures enforce one optimistic room version winner", async () => {
+test("concurrent closures enforce one optimistic room version winner", async () => {  // TC-27 [หน้า: แม่บ้าน: ปิดห้อง] ปิดห้องพร้อมกัน มีผู้ชนะเพียงคนเดียว
   const fixture = await createFixture();
   try {
     const management = await fixture.employee("ops.race.management@example.test", "MANAGEMENT");

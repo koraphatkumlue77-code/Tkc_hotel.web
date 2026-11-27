@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/integration/payments.test.js
+ * หน้าที่: Integration test ที่ทดสอบ API ร่วมกับฐานข้อมูลจริง
+ * ลำดับการทำงาน: เตรียมฐานข้อมูลทดสอบ → เรียก HTTP API → ตรวจ response/ข้อมูล → cleanup
+ */
+
 import assert from "node:assert/strict";
 import { config as loadEnvironment } from "dotenv";
 import { mkdtemp, readdir, unlink } from "node:fs/promises";
@@ -16,7 +22,7 @@ const API_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
 loadEnvironment({ path: path.join(API_ROOT, ".env.test") });
 
-test("customer submits server-priced proof and same idempotency key replays without another file", async () => {
+test("customer submits server-priced proof and same idempotency key replays without another file", async () => {  // TC-09 [หน้า: ลูกค้า: ชำระเงิน] ส่งสลิป ราคาคิดฝั่ง server ส่งซ้ำด้วย key เดิมไม่สร้างไฟล์ใหม่
   const fixture = await createFixture();
   try {
     const owner = await fixture.register("payment.owner@example.test", "PAY-OWNER");
@@ -67,7 +73,7 @@ test("customer submits server-priced proof and same idempotency key replays with
   }
 });
 
-test("initial deposit excludes service charges deferred to Check-out", async () => {
+test("initial deposit excludes service charges deferred to Check-out", async () => {  // TC-10 [หน้า: ลูกค้า: ชำระเงิน] มัดจำแรกไม่รวมค่าบริการที่ไปจ่ายตอน Check-out
   const fixture = await createFixture();
   try {
     const owner = await fixture.register("payment.room-only@example.test", "PAY-ROOM-ONLY");
@@ -84,7 +90,7 @@ test("initial deposit excludes service charges deferred to Check-out", async () 
   }
 });
 
-test("Reception settles room at Check-in and services at Check-out atomically", async () => {
+test("Reception settles room at Check-in and services at Check-out atomically", async () => {  // TC-11 [หน้า: ต้อนรับ: รับเงิน Check-in/out] Reception รับเงินค่าห้องตอน Check-in และค่าบริการตอน Check-out
   const fixture = await createFixture();
   try {
     const owner = await fixture.register("payment.settlement@example.test", "PAY-SETTLEMENT");
@@ -189,7 +195,7 @@ test("Reception settles room at Check-in and services at Check-out atomically", 
   }
 });
 
-test("proof submission enforces ownership, live hold, state, and cancellation review lock", async () => {
+test("proof submission enforces ownership, live hold, state, and cancellation review lock", async () => {  // TC-12 [หน้า: ลูกค้า: ชำระเงิน] ส่งสลิปต้องเป็นเจ้าของ hold ยังไม่หมด และสถานะถูกต้อง
   const fixture = await createFixture();
   try {
     const owner = await fixture.register("payment.state@example.test", "PAY-STATE");
@@ -226,7 +232,7 @@ test("proof submission enforces ownership, live hold, state, and cancellation re
   }
 });
 
-test("proof at the final-room expiry boundary cannot overlap a replacement booking", async () => {
+test("proof at the final-room expiry boundary cannot overlap a replacement booking", async () => {  // TC-13 [หน้า: ลูกค้า: ชำระเงิน] สลิปที่ขอบเวลา hold หมด ไม่ทับการจองใหม่
   const fixture = await createFixture();
   try {
     const owner = await fixture.register("payment.race.owner@example.test", "PAY-RACE-OWNER");
@@ -257,7 +263,7 @@ test("proof at the final-room expiry boundary cannot overlap a replacement booki
   }
 });
 
-test("rejected proof resubmits within 30 minutes, preserves history, and replays safely", async () => {
+test("rejected proof resubmits within 30 minutes, preserves history, and replays safely", async () => {  // TC-14 [หน้า: ลูกค้า: ชำระเงิน] สลิปถูกปฏิเสธ ส่งใหม่ได้ใน 30 นาที เก็บประวัติเดิม
   const fixture = await createFixture();
   try {
     const owner = await fixture.register("payment.resubmit@example.test", "PAY-RESUBMIT");
@@ -308,7 +314,7 @@ test("rejected proof resubmits within 30 minutes, preserves history, and replays
   }
 });
 
-test("resubmission rejects missing rejection and expired replacement hold without keeping files", async () => {
+test("resubmission rejects missing rejection and expired replacement hold without keeping files", async () => {  // TC-15 [หน้า: ลูกค้า: ชำระเงิน] ส่งใหม่ถูกปฏิเสธเมื่อ hold หมด และไม่ค้างไฟล์
   const fixture = await createFixture();
   try {
     const owner = await fixture.register("payment.resubmit.state@example.test", "PAY-RESUBMIT-STATE");
@@ -333,7 +339,7 @@ test("resubmission rejects missing rejection and expired replacement hold withou
   }
 });
 
-test("accounting queue is bounded and protected proofs enforce owner and staff roles", async () => {
+test("accounting queue is bounded and protected proofs enforce owner and staff roles", async () => {  // TC-16 [หน้า: บัญชี: ตรวจสลิป] คิวบัญชีจำกัดจำนวน ไฟล์สลิปเปิดได้เฉพาะเจ้าของ/พนักงาน
   const fixture = await createFixture();
   try {
     const owner = await fixture.register("payment.queue.owner@example.test", "PAY-QUEUE-OWNER");
@@ -393,7 +399,7 @@ test("accounting queue is bounded and protected proofs enforce owner and staff r
   }
 });
 
-test("accounting decisions atomically approve or reject and replay the first decision", async () => {
+test("accounting decisions atomically approve or reject and replay the first decision", async () => {  // TC-17 [หน้า: บัญชี: ตรวจสลิป] บัญชีอนุมัติ/ปฏิเสธแบบ atomic ส่งซ้ำได้ผลแรก
   const fixture = await createFixture();
   try {
     const owner = await fixture.register("payment.decision.owner@example.test", "PAY-DECISION-OWNER");
@@ -443,7 +449,7 @@ test("accounting decisions atomically approve or reject and replay the first dec
   }
 });
 
-test("concurrent opposite accounting decisions and cancellation keep Payment and Booking consistent", async () => {
+test("concurrent opposite accounting decisions and cancellation keep Payment and Booking consistent", async () => {  // TC-18 [หน้า: บัญชี: ตรวจสลิป] อนุมัติกับปฏิเสธพร้อมกัน + ยกเลิก Payment/Booking ยังตรงกัน
   const fixture = await createFixture();
   try {
     const owner = await fixture.register("payment.race.decision@example.test", "PAY-RACE-DECISION");
@@ -484,7 +490,7 @@ test("concurrent opposite accounting decisions and cancellation keep Payment and
   }
 });
 
-test("reception records bounded verified receipts with walk-in full-payment and idempotent replay", async () => {
+test("reception records bounded verified receipts with walk-in full-payment and idempotent replay", async () => {  // TC-19 [หน้า: ต้อนรับ: รับเงิน Check-in/out] Reception บันทึกรับเงินเต็มจำนวน ส่งซ้ำได้ผลเดิม
   const fixture = await createFixture();
   try {
     const owner = await fixture.register("payment.receipt.owner@example.test", "PAY-RECEIPT-OWNER");
@@ -544,7 +550,7 @@ test("reception records bounded verified receipts with walk-in full-payment and 
   }
 });
 
-test("Bangkok financial summary includes verified legacy incoming money only", async () => {
+test("Bangkok financial summary includes verified legacy incoming money only", async () => {  // TC-20 [หน้า: บัญชี: สรุปการเงิน] สรุปการเงินตามเวลา Bangkok นับเฉพาะเงินที่ยืนยันแล้ว
   const fixture = await createFixture();
   try {
     const owner = await fixture.register("payment.summary.owner@example.test", "PAY-SUMMARY-OWNER");

@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/integration/auth.test.js
+ * หน้าที่: Integration test ที่ทดสอบ API ร่วมกับฐานข้อมูลจริง
+ * ลำดับการทำงาน: เตรียมฐานข้อมูลทดสอบ → เรียก HTTP API → ตรวจ response/ข้อมูล → cleanup
+ */
+
 import assert from "node:assert/strict";
 import { config as loadEnvironment } from "dotenv";
 import path from "node:path";
@@ -15,7 +21,7 @@ import {
 const API_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 loadEnvironment({ path: path.join(API_ROOT, ".env.test") });
 
-test("authentication API persists and restores customer and employee sessions", async () => {
+test("authentication API persists and restores customer and employee sessions", async () => {  // TC-01 [หน้า: ลูกค้า: เข้าสู่ระบบ] ล็อกอินลูกค้าและพนักงาน session คงอยู่หลังรีเฟรช
   const databaseConfig = configFromEnvironment();
   await resetTestDatabase(databaseConfig);
   const pool = mysql.createPool(databaseConfig);

@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/auth/session.js
+ * หน้าที่: จัดการ JWT และ Cookie ของโมดูล การยืนยันตัวตนและ Session
+ * ลำดับการทำงาน: ออก/ล้าง token → ตรวจ session → โหลด principal และตรวจ role
+ */
+
 import jwt from "jsonwebtoken";
 
 import { ApiError } from "../../middleware/errors.js";

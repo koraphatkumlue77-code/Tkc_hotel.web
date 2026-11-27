@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/integration/stays.test.js
+ * หน้าที่: Integration test ที่ทดสอบ API ร่วมกับฐานข้อมูลจริง
+ * ลำดับการทำงาน: เตรียมฐานข้อมูลทดสอบ → เรียก HTTP API → ตรวจ response/ข้อมูล → cleanup
+ */
+
 import assert from "node:assert/strict";
 import test from "node:test";
 import path from "node:path";
@@ -13,7 +19,7 @@ import { configFromEnvironment, resetTestDatabase } from "../scripts/reset-test-
 const API_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 loadEnvironment({ path: path.join(API_ROOT, ".env.test") });
 
-test("assignment enforces roles, type, and overlapping stays before Check-in", async () => {
+test("assignment enforces roles, type, and overlapping stays before Check-in", async () => {  // TC-28 [หน้า: ต้อนรับ: จัดห้อง] จัดห้องตรวจสิทธิ์ ประเภทห้อง และช่วงเข้าพักทับกัน
   const fixture = await createFixture();
   try {
     const superadmin = await fixture.employee("stay.admin@example.test", "SUPERADMIN");
@@ -70,7 +76,7 @@ test("assignment enforces roles, type, and overlapping stays before Check-in", a
   }
 });
 
-test("Check-in requires complete assignments and No-show respects late-arrival time", async () => {
+test("Check-in requires complete assignments and No-show respects late-arrival time", async () => {  // TC-29 [หน้า: ต้อนรับ: Check-in] Check-in ต้องจัดห้องครบ และ No-show ตรวจเวลาก่อนบันทึก
   const fixture = await createFixture();
   try {
     const reception = await fixture.employee("stay.arrival@example.test", "RECEPTION");
@@ -161,7 +167,7 @@ test("management decides an emergency move once and approval queues old-room cle
   }
 });
 
-test("Check-out blocks outstanding balance then queues cleaning atomically", async () => {
+test("Check-out blocks outstanding balance then queues cleaning atomically", async () => {  // TC-30 [หน้า: ต้อนรับ: Check-out] Check-out ไม่ได้ถ้ายังค้างชำระ เสร็จแล้วห้องเข้าคิวทำความสะอาด
   const fixture = await createFixture();
   try {
     const reception = await fixture.employee("stay.checkout@example.test", "RECEPTION");

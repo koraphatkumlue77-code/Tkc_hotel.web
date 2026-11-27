@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/bookings/contracts.js
+ * หน้าที่: ตรวจสอบและแปลงข้อมูล Request ของโมดูล การจองห้องพัก
+ * ลำดับการทำงาน: รับข้อมูลดิบ → validate/normalize → คืนข้อมูลที่ service ใช้ได้
+ */
+
 import { ApiError } from "../../middleware/errors.js";
 import { requireObject, requireString } from "../../middleware/validation.js";
 

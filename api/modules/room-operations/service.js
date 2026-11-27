@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/room-operations/service.js
+ * หน้าที่: กฎธุรกิจของโมดูล งานสถานะห้องและความเสียหาย
+ * ลำดับการทำงาน: รับข้อมูลที่ตรวจแล้ว → ตรวจสิทธิ์/กฎธุรกิจ → เรียก repository
+ */
+
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ApiError } from "../../middleware/errors.js";

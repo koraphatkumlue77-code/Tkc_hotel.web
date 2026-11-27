@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/refunds/routes.js
+ * หน้าที่: ประกาศ HTTP endpoints ของโมดูล การคืนเงิน
+ * ลำดับการทำงาน: รับ Request → middleware/validation → service → ส่ง Response
+ */
+
 // HTTP endpoints สำหรับขอคืนเงิน (บัญชี), อนุมัติ (บริหาร) และบันทึกจ่ายคืน
 import { Router } from "express";
 import { requireRoles } from "../auth/session.js";

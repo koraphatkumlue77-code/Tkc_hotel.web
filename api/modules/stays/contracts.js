@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/stays/contracts.js
+ * หน้าที่: ตรวจสอบและแปลงข้อมูล Request ของโมดูล การเข้าพัก Check-in/Check-out
+ * ลำดับการทำงาน: รับข้อมูลดิบ → validate/normalize → คืนข้อมูลที่ service ใช้ได้
+ */
+
 import { ApiError } from "../../middleware/errors.js";
 import { requireObject, requireString } from "../../middleware/validation.js";
 

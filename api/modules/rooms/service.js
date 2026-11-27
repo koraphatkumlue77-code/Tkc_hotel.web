@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/rooms/service.js
+ * หน้าที่: กฎธุรกิจของโมดูล แคตตาล็อกและห้องว่าง
+ * ลำดับการทำงาน: รับข้อมูลที่ตรวจแล้ว → ตรวจสิทธิ์/กฎธุรกิจ → เรียก repository
+ */
+
 import { ApiError } from "../../middleware/errors.js";
 import { requireObject, requireString } from "../../middleware/validation.js";
 
@@ -83,6 +89,13 @@ export class RoomsService {
       routeInteger(id, "roomTypeId", 1, Number.MAX_SAFE_INTEGER),
       validateRoomType(body),
       principal.id
+    );
+  }
+
+  async deleteRoomType(id, principal) {  // ลบประเภทห้อง: ตรวจรหัสแล้วส่งให้ repository
+    return this.repository.deleteRoomType(
+      routeInteger(id, "roomTypeId", 1, Number.MAX_SAFE_INTEGER),  // รหัสต้องเป็นจำนวนเต็มบวก
+      principal.id  // พนักงานที่ลบ (เก็บลง Audit)
     );
   }
 

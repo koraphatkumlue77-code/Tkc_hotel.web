@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/config.js
+ * หน้าที่: อ่านและตรวจสอบ environment configuration
+ * ลำดับการทำงาน: แปลง PORT/DB/Auth settings → validate ช่วงค่า → คืน config กลาง
+ */
+
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 

@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/room-operations/upload.js
+ * หน้าที่: รับและจัดเก็บไฟล์ของโมดูล งานสถานะห้องและความเสียหาย
+ * ลำดับการทำงาน: ตรวจชนิด/ขนาดไฟล์ → ตั้งชื่อปลอดภัย → บันทึกหรือล้างไฟล์
+ */
+
 import crypto from "node:crypto";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";

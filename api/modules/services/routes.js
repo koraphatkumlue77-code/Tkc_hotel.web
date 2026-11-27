@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/services/routes.js
+ * หน้าที่: ประกาศ HTTP endpoints ของโมดูล บริการเสริม
+ * ลำดับการทำงาน: รับ Request → middleware/validation → service → ส่ง Response
+ */
+
 // HTTP endpoints สำหรับรายการบริการและเพิ่ม/ยกเลิกบริการใน Booking
 import { Router } from "express";
 

@@ -1,3 +1,16 @@
+/*
+ * ============================================================
+ * โครงสร้างไฟล์ style.css
+ * 1. THEME & BASE            ตัวแปรสี ฟอนต์ และค่าเริ่มต้นของ element
+ * 2. PUBLIC SITE             Header, Hero, ห้องพัก บริการ รีวิว และ Footer
+ * 3. STAFF DASHBOARD         Sidebar, KPI, ตาราง และหน้าของแต่ละฝ่าย
+ * 4. MODALS & COMPONENTS     Dialog, Form, Button, Badge และ Toast
+ * 5. RESPONSIVE              Tablet และ Mobile breakpoints
+ * 6. FEATURE STYLES          Booking, Payment, Refund, Chat และ Room workflow
+ * ============================================================
+ */
+
+/* ตัวแปรธีมส่วนกลาง: เปลี่ยนสีหรือฟอนต์หลักได้จากจุดนี้ */
 :root {
   --navy: #082344;
   --purple: #11045c;
@@ -16,6 +29,8 @@ html {
   scroll-padding-top: 90px;
 }
 
+
+/* ═══ ส่วน BASE: ค่าเริ่มต้นของ body — ฟอนต์, สีพื้นหลัง ═══ */
 body {
   margin: 0;
   background: var(--navy);
@@ -457,6 +472,8 @@ h2 {
   background: radial-gradient(ellipse at 95% 70%, #1a4a64 0, transparent 65%), repeating-linear-gradient(120deg, transparent, transparent 7px, #4c779a06 8px, #4c779a06 10px), var(--navy);
 }
 
+
+/* ═══ ส่วน ROOM GRID: ผลค้นหาห้องพัก — การ์ดพร้อมรูป, ราคา, ปุ่มจอง ═══ */
 .room-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -647,6 +664,8 @@ h2 {
   color: #0c1a30;
 }
 
+
+/* ═══ ส่วน SIDEBAR: เมนูด้านข้างของระบบพนักงาน — ปุ่มเมนูแต่ละฝ่าย ═══ */
 .staff-sidebar {
   background: linear-gradient(180deg, #0b223d 0%, #163354 100%);
   color: white;
@@ -1014,6 +1033,8 @@ body.accounting-payments-expanded {
 .settlement-summary small { color: #7d8597; }
 .settlement-summary strong { color: #0c1a30; }
 
+
+/* ═══ ส่วน RESPONSIVE: ปรับหน้าจอสำหรับ tablet และมือถือ ═══ */
 @media (max-width: 820px) {
   .staff-inline-form { grid-template-columns: 1fr; }
   .settlement-summary { grid-template-columns: 1fr; }
@@ -1089,6 +1110,8 @@ body.accounting-payments-expanded {
   color: #9aa2b1;
 }
 
+
+/* ═══ ส่วนปุ่มแก้ไข/จัดการ: ใช้ทั่วไปในระบบ staff ═══ */
 .link-edit {
   background: none;
   color: #2563eb;
@@ -1285,6 +1308,8 @@ body.accounting-payments-expanded {
   font-size: 13px;
 }
 
+
+/* ═══ ส่วน PROMOTIONS: การ์ดโปรโมชัน — grid + ปุ่มแก้ไข/เปิดปิด/ลบ ═══ */
 .promo-cards-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1303,6 +1328,57 @@ body.accounting-payments-expanded {
 .promo-code { font-size: 12px; font-weight: 800; color: #2563eb; }
 .promo-card strong { font-size: 18px; font-weight: 800; }
 .promo-card small { font-size: 12px; color: #64748b; }
+
+/* promo card action buttons */
+.promo-card-actions { display: flex; align-items: center; gap: 2px; margin-top: 4px; flex-wrap: wrap; }
+.promo-card-actions .link-edit { padding: 4px 6px; }
+.promo-action-toggle {
+  background: none; font-size: 13px; font-weight: 700; padding: 4px 6px; white-space: nowrap; border: none; cursor: pointer;
+}
+.promo-action-toggle.toggle-off { color: #d97706; }
+.promo-action-toggle.toggle-on  { color: #16a34a; }
+.promo-action-delete {
+  background: none; color: #dc2626; font-size: 13px; font-weight: 700; padding: 4px 6px; white-space: nowrap; border: none; cursor: pointer;
+}
+.promo-actions-sep { color: #cbd5e1; font-size: 10px; user-select: none; }
+.promo-card.inactive { opacity: 0.55; }
+.promo-badge {
+  font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; display: inline-block;
+}
+.promo-badge.active   { background: #dcfce7; color: #16a34a; }
+.promo-badge.inactive { background: #f1f5f9; color: #64748b; }
+
+/* promotion edit dialog extras */
+.promo-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.promo-toggle-row { display: flex; align-items: center; gap: 10px; }
+.promo-toggle-label { font-size: 14px; font-weight: 700; }
+.promo-switch { position: relative; width: 40px; height: 22px; display: inline-block; }
+.promo-switch input { opacity: 0; width: 0; height: 0; }
+.promo-switch-track {
+  position: absolute; inset: 0; background: #cbd5e1; border-radius: 11px; cursor: pointer; transition: background 0.2s;
+}
+.promo-switch-track::after {
+  content: ''; position: absolute; width: 18px; height: 18px; left: 2px; top: 2px;
+  background: white; border-radius: 50%; transition: transform 0.2s;
+}
+.promo-switch input:checked + .promo-switch-track { background: #22c55e; }
+.promo-switch input:checked + .promo-switch-track::after { transform: translateX(18px); }
+.promo-dialog-actions { display: flex; gap: 10px; }
+
+/* ═══ ส่วน BUTTONS: ปุ่มหลักในระบบ — submit, cancel, action buttons ═══ */
+.promo-dialog-actions .submit-login-btn { flex: 1; }
+.promo-btn-cancel {
+  flex: 1; padding: 14px; background: #f1f5f9; color: #082344; border-radius: 18px;
+  font-size: 16px; font-weight: 700; border: 1px solid #dcdfe6; cursor: pointer;
+}
+.promo-btn-danger {
+  flex: 1; padding: 14px; background: #dc2626; color: white; border-radius: 18px;
+  font-size: 16px; font-weight: 700; border: none; cursor: pointer;
+}
+.promo-delete-body { display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.promo-delete-warn { font-size: 18px; font-weight: 800; margin: 8px 0 0; }
+.promo-delete-info { font-size: 15px; color: #475569; font-weight: 600; }
+.promo-delete-note { font-size: 13px; color: #94a3b8; margin-bottom: 6px; }
 
 .facility-admin-list {
   display: flex;
@@ -1535,6 +1611,9 @@ body.accounting-payments-expanded {
   place-items: center;
 }
 
+
+/* ═══ ส่วน MODALS/DIALOGS: หน้าต่างป็อปอัปทั้งหมด — login, จอง, ชำระเงิน, โปรโมชัน ═══ */
+/* รูปแบบหลัก: dialog.custom-login-modal + .login-form-body + .login-input-group */
 dialog.custom-booking-modal, dialog.custom-login-modal {
   width: min(490px, 94vw);
   max-height: 92vh;
@@ -1642,6 +1721,8 @@ dialog.custom-booking-modal, dialog.custom-login-modal {
 }
 .slip-upload-box input[type="file"] { display: none; }
 
+
+/* ═══ ส่วน REVIEWS: รีวิวจากลูกค้า — ดาว + ข้อความ ═══ */
 .review-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 24px; }
 blockquote { margin: 0; border: 1px solid #ffffff25; border-radius: 18px; padding: 24px; }
 
@@ -1670,6 +1751,8 @@ blockquote { margin: 0; border: 1px solid #ffffff25; border-radius: 18px; paddin
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
 
+
+/* ═══ ส่วน CHAT: แผงแชทลูกค้า-reception — ข้อความ + ฟอร์มส่ง ═══ */
 .chat-panel {
   position: fixed;
   right: 20px;
@@ -2155,3 +2238,8 @@ blockquote { margin: 0; border: 1px solid #ffffff25; border-radius: 18px; paddin
 @media (max-width: 600px) {
   .staff-room-picker .login-input-group { width: 100%; }
 }
+
+/* ปุ่มลบประเภทห้อง — ตัวอักษรสีแดง วางถัดจากปุ่มแก้ไข */
+.link-delete { background: none; border: 0; color: #d64545; font-weight: 700; cursor: pointer; padding: 4px 6px; margin-left: 8px; font: inherit; }
+.link-delete:hover { text-decoration: underline; }
+.link-delete:disabled { opacity: .5; cursor: default; }

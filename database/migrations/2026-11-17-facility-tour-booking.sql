@@ -1,3 +1,10 @@
+-- ============================================================================
+-- Migration: Facility และ Tour Booking (2026-11-17)
+-- หน้าที่: เพิ่มโครงสร้างที่รองรับการจองบริการและรอบทัวร์
+-- ลำดับ: ตรวจ schema เดิม → เพิ่ม/แก้ตาราง → เพิ่ม constraint/index → ตรวจผล
+-- รันครั้งเดียวตามลำดับ และสำรองฐานข้อมูลก่อน Execute
+-- ============================================================================
+
 -- Expand-only migration for per-person facility rounds and fixed free tours.
 -- Safe to rerun: the column add is guarded and catalog writes are upserts.
 

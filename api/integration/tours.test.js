@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/integration/tours.test.js
+ * หน้าที่: Integration test ที่ทดสอบ API ร่วมกับฐานข้อมูลจริง
+ * ลำดับการทำงาน: เตรียมฐานข้อมูลทดสอบ → เรียก HTTP API → ตรวจ response/ข้อมูล → cleanup
+ */
+
 import assert from "node:assert/strict";
 import test from "node:test";
 import path from "node:path";
@@ -11,7 +17,7 @@ import { configFromEnvironment, resetTestDatabase } from "../scripts/reset-test-
 const API_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 loadEnvironment({ path: path.join(API_ROOT, ".env.test") });
 
-test("single tour reservations are free and cancellation leaves booking totals unchanged", async () => {
+test("single tour reservations are free and cancellation leaves booking totals unchanged", async () => {  // TC-36 [หน้า: ลูกค้า: ทัวร์] จองทัวร์เดี่ยวฟรี ยกเลิกแล้วยอดการจองไม่เปลี่ยน
   const fixture = await createFixture();
   try {
     const manager = await fixture.employee("tour.manager@example.test", "MANAGEMENT");
@@ -47,7 +53,7 @@ test("single tour reservations are free and cancellation leaves booking totals u
   } finally { await fixture.close(); }
 });
 
-test("fixed free schedules materialize and a customer books an atomic tour party", async () => {
+test("fixed free schedules materialize and a customer books an atomic tour party", async () => {  // TC-37 [หน้า: ลูกค้า: ทัวร์] รอบทัวร์ฟรีตามตาราง ลูกค้าจองทั้งกลุ่มแบบ atomic
   const fixture = await createFixture();
   try {
     const customer = await fixture.customer("tour.party@example.test", "TOUR-PARTY");
@@ -104,7 +110,7 @@ test("fixed free schedules materialize and a customer books an atomic tour party
   } finally { await fixture.close(); }
 });
 
-test("party capacity failure inserts no partial tour reservations", async () => {
+test("party capacity failure inserts no partial tour reservations", async () => {  // TC-38 [หน้า: ลูกค้า: ทัวร์] ที่นั่งไม่พอ ไม่บันทึกทัวร์ของกลุ่มแค่บางส่วน
   const fixture = await createFixture();
   try {
     const manager = await fixture.employee("tour.atomic.manager@example.test", "MANAGEMENT");
@@ -124,7 +130,7 @@ test("party capacity failure inserts no partial tour reservations", async () => 
   } finally { await fixture.close(); }
 });
 
-test("concurrent requests cannot take the same final tour seat", async () => {
+test("concurrent requests cannot take the same final tour seat", async () => {  // TC-39 [หน้า: ลูกค้า: ทัวร์] จองที่นั่งทัวร์สุดท้ายพร้อมกัน ได้คนเดียว
   const fixture = await createFixture();
   try {
     const manager = await fixture.employee("tour.race.manager@example.test", "MANAGEMENT");

@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/tours/routes.js
+ * หน้าที่: ประกาศ HTTP endpoints ของโมดูล รอบและการจองทัวร์
+ * ลำดับการทำงาน: รับ Request → middleware/validation → service → ส่ง Response
+ */
+
 // HTTP endpoints สำหรับรอบทัวร์และผู้ร่วมทัวร์ รวมการยกเลิกโดยลูกค้า
 import { Router } from "express";
 import { requireRoles } from "../auth/session.js";

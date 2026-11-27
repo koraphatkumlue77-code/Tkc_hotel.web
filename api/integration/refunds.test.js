@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/integration/refunds.test.js
+ * หน้าที่: Integration test ที่ทดสอบ API ร่วมกับฐานข้อมูลจริง
+ * ลำดับการทำงาน: เตรียมฐานข้อมูลทดสอบ → เรียก HTTP API → ตรวจ response/ข้อมูล → cleanup
+ */
+
 import assert from "node:assert/strict";
 import test from "node:test";
 import path from "node:path";
@@ -11,7 +17,7 @@ import { configFromEnvironment, resetTestDatabase } from "../scripts/reset-test-
 const API_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 loadEnvironment({ path: path.join(API_ROOT, ".env.test") });
 
-test("refund lifecycle preserves incoming money and creates one bounded outgoing payout", async () => {
+test("refund lifecycle preserves incoming money and creates one bounded outgoing payout", async () => {  // TC-42 [หน้า: บัญชี: คืนเงิน] คืนเงิน: เงินเข้าเดิมคงอยู่ จ่ายคืนได้ครั้งเดียว
   const fixture = await createFixture();
   try {
     const accounting = await fixture.employee("refund.accounting@example.test", "ACCOUNTING");
@@ -41,7 +47,7 @@ test("refund lifecycle preserves incoming money and creates one bounded outgoing
   } finally { await fixture.close(); }
 });
 
-test("management rejection is final and cannot be paid", async () => {
+test("management rejection is final and cannot be paid", async () => {  // TC-43 [หน้า: ฝ่ายบริหาร: คืนเงิน] Management ปฏิเสธคืนเงินแล้ว จ่ายคืนไม่ได้
   const fixture = await createFixture();
   try {
     const accounting = await fixture.employee("refund.reject.accounting@example.test", "ACCOUNTING");

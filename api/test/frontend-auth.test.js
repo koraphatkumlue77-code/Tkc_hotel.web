@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/test/frontend-auth.test.js
+ * หน้าที่: Unit/contract test สำหรับพฤติกรรมของระบบ
+ * ลำดับการทำงาน: เตรียมข้อมูลจำลอง → เรียกส่วนที่ทดสอบ → assert ผลลัพธ์และกรณีผิดพลาด
+ */
+
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";

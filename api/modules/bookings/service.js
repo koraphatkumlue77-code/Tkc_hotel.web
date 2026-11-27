@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/bookings/service.js
+ * หน้าที่: กฎธุรกิจของโมดูล การจองห้องพัก
+ * ลำดับการทำงาน: รับข้อมูลที่ตรวจแล้ว → ตรวจสิทธิ์/กฎธุรกิจ → เรียก repository
+ */
+
 import { validateCreateBooking } from "./contracts.js";
 import { ApiError } from "../../middleware/errors.js";
 import { requireObject, requireString } from "../../middleware/validation.js";

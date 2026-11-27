@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/rooms/routes.js
+ * หน้าที่: ประกาศ HTTP endpoints ของโมดูล แคตตาล็อกและห้องว่าง
+ * ลำดับการทำงาน: รับ Request → middleware/validation → service → ส่ง Response
+ */
+
 // HTTP endpoints สำหรับประเภทห้อง ทะเบียนห้อง และค้นหาห้องว่าง
 import { Router } from "express";
 
@@ -64,6 +70,16 @@ export function createRoomsModule({ pool, authenticate }) {
         request.principal
       );
       response.json({ data: record });
+    })
+  );
+
+  router.delete(  // ลบประเภทห้อง (เฉพาะ superadmin)
+    "/staff/room-types/:roomTypeId",  // เส้นทาง DELETE ตามรหัสประเภทห้อง
+    authenticate,  // ต้องล็อกอิน
+    requireRoles("superadmin"),  // เฉพาะ superadmin
+    asyncHandler(async (request, response) => {  // ตัวจัดการ request
+      const record = await service.deleteRoomType(request.params.roomTypeId, request.principal);  // เรียก service ลบ
+      response.json({ data: record });  // ส่งข้อมูลที่ถูกลบกลับไป
     })
   );
 

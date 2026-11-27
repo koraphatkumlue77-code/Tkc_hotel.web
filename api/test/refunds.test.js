@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/test/refunds.test.js
+ * หน้าที่: Unit/contract test สำหรับพฤติกรรมของระบบ
+ * ลำดับการทำงาน: เตรียมข้อมูลจำลอง → เรียกส่วนที่ทดสอบ → assert ผลลัพธ์และกรณีผิดพลาด
+ */
+
 import assert from "node:assert/strict";
 import test from "node:test";
 import { refundRequest, refundPayout, refundDecision } from "../modules/refunds/contracts.js";

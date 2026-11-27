@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/dashboard/routes.js
+ * หน้าที่: ประกาศ HTTP endpoints ของโมดูล ข้อมูลแดชบอร์ด
+ * ลำดับการทำงาน: รับ Request → middleware/validation → service → ส่ง Response
+ */
+
 // HTTP endpoint สำหรับ KPI dashboard; SQL รวมข้อมูลอยู่ใน repository.js
 import { Router } from "express";
 import { requireRoles } from "../auth/session.js";

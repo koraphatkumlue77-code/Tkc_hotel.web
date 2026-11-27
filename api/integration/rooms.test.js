@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/integration/rooms.test.js
+ * หน้าที่: Integration test ที่ทดสอบ API ร่วมกับฐานข้อมูลจริง
+ * ลำดับการทำงาน: เตรียมฐานข้อมูลทดสอบ → เรียก HTTP API → ตรวจ response/ข้อมูล → cleanup
+ */
+
 import assert from "node:assert/strict";
 import { config as loadEnvironment } from "dotenv";
 import path from "node:path";
@@ -12,7 +18,7 @@ import { configFromEnvironment, resetTestDatabase } from "../scripts/reset-test-
 const API_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 loadEnvironment({ path: path.join(API_ROOT, ".env.test") });
 
-test("public room type catalog is loaded from MySQL", async () => {
+test("public room type catalog is loaded from MySQL", async () => {  // TC-21 [หน้า: ลูกค้า: ห้องพัก] แคตตาล็อกประเภทห้องสาธารณะโหลดจาก MySQL
   const databaseConfig = configFromEnvironment();
   await resetTestDatabase(databaseConfig);
   const pool = mysql.createPool(databaseConfig);
@@ -53,7 +59,7 @@ test("public room type catalog is loaded from MySQL", async () => {
   }
 });
 
-test("availability counts active bookings and effective closures", async () => {
+test("availability counts active bookings and effective closures", async () => {  // TC-22 [หน้า: ลูกค้า: ห้องพัก] ห้องว่างหักการจองที่ยังมีผลและห้องที่ปิดซ่อม
   const databaseConfig = configFromEnvironment();
   await resetTestDatabase(databaseConfig);
   const pool = mysql.createPool(databaseConfig);
@@ -143,7 +149,7 @@ test("availability counts active bookings and effective closures", async () => {
   }
 });
 
-test("authorized staff list rooms and update status with optimistic versioning", async () => {
+test("authorized staff list rooms and update status with optimistic versioning", async () => {  // TC-23 [หน้า: ต้อนรับ: สถานะห้อง] พนักงานแก้สถานะห้องด้วย optimistic version
   const databaseConfig = configFromEnvironment();
   await resetTestDatabase(databaseConfig);
   const pool = mysql.createPool(databaseConfig);
@@ -288,7 +294,7 @@ test("authorized staff list rooms and update status with optimistic versioning",
   }
 });
 
-test("superadmin creates and updates room catalog records", async () => {
+test("superadmin creates and updates room catalog records", async () => {  // TC-24 [หน้า: Superadmin: จัดการห้อง] Superadmin สร้าง/แก้ไขข้อมูลห้อง
   const databaseConfig = configFromEnvironment();
   await resetTestDatabase(databaseConfig);
   const pool = mysql.createPool(databaseConfig);

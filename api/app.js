@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/app.js
+ * หน้าที่: ประกอบ Express application และลงทะเบียนทุก API module
+ * ลำดับการทำงาน: ตั้ง middleware → health endpoint → mount routes → static files → error handler
+ */
+
 import express from "express";
 import path from "node:path";
 import { apiErrorHandler, requestIdMiddleware } from "./middleware/errors.js";
@@ -99,6 +105,7 @@ export function createApp({ checkDatabase, publicRoot, pool, authConfig, storage
     app.get("/", sendPublicFile("index.html"));
     app.get("/style.css", sendPublicFile("style.css"));
     app.get("/script.js", sendPublicFile("script.js"));
+    app.get("/i18n.js", sendPublicFile("i18n.js"));  // ไฟล์สลับภาษา TH/EN
   }
 
   app.use((_request, response) => {

@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/integration/bookings.test.js
+ * หน้าที่: Integration test ที่ทดสอบ API ร่วมกับฐานข้อมูลจริง
+ * ลำดับการทำงาน: เตรียมฐานข้อมูลทดสอบ → เรียก HTTP API → ตรวจ response/ข้อมูล → cleanup
+ */
+
 import assert from "node:assert/strict";
 import { config as loadEnvironment } from "dotenv";
 import path from "node:path";
@@ -12,7 +18,7 @@ import { configFromEnvironment, resetTestDatabase } from "../scripts/reset-test-
 const API_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 loadEnvironment({ path: path.join(API_ROOT, ".env.test") });
 
-test("customer booking snapshots prices, services, hold, and audit in MySQL", async () => {
+test("customer booking snapshots prices, services, hold, and audit in MySQL", async () => {  // TC-02 [หน้า: ลูกค้า: จองห้อง] จองห้อง: บันทึก snapshot ราคา บริการ hold และ audit ลง MySQL
   const fixture = await createFixture();
   try {
     const cookie = await fixture.register("booking.one@example.test", "BOOK-ONE");
@@ -75,7 +81,7 @@ test("customer booking snapshots prices, services, hold, and audit in MySQL", as
   }
 });
 
-test("booking rejects capacity and overlapping inventory but expired holds release it", async () => {
+test("booking rejects capacity and overlapping inventory but expired holds release it", async () => {  // TC-03 [หน้า: ลูกค้า: จองห้อง] ปฏิเสธจองเกินความจุ/ช่วงวันทับ, hold หมดอายุแล้วคืนห้อง
   const fixture = await createFixture();
   try {
     const cookie = await fixture.register("booking.two@example.test", "BOOK-TWO");
@@ -130,7 +136,7 @@ test("booking rejects capacity and overlapping inventory but expired holds relea
   }
 });
 
-test("concurrent requests cannot both reserve the final room", async () => {
+test("concurrent requests cannot both reserve the final room", async () => {  // TC-04 [หน้า: ลูกค้า: จองห้อง] ส่งคำขอจองห้องสุดท้ายพร้อมกัน สำเร็จแค่ 1 คำขอ
   const fixture = await createFixture();
   try {
     const firstCookie = await fixture.register("booking.a@example.test", "BOOK-A");
@@ -154,7 +160,7 @@ test("concurrent requests cannot both reserve the final room", async () => {
   }
 });
 
-test("promotions stack by priority, persist snapshots, and reject unavailable codes", async () => {
+test("promotions stack by priority, persist snapshots, and reject unavailable codes", async () => {  // TC-05 [หน้า: ลูกค้า: จองห้อง] โปรโมชันซ้อนตามลำดับความสำคัญ และปฏิเสธโค้ดที่ใช้ไม่ได้
   const fixture = await createFixture();
   try {
     const cookie = await fixture.register("booking.promo@example.test", "BOOK-PROMO");
@@ -218,7 +224,7 @@ test("promotions stack by priority, persist snapshots, and reject unavailable co
   }
 });
 
-test("customer history is paginated, owner-scoped, and represents expired holds", async () => {
+test("customer history is paginated, owner-scoped, and represents expired holds", async () => {  // TC-06 [หน้า: ลูกค้า: ประวัติการจอง] ประวัติการจองแบ่งหน้า เห็นเฉพาะของตัวเอง
   const fixture = await createFixture();
   try {
     const ownerCookie = await fixture.register("booking.owner@example.test", "BOOK-OWNER");
@@ -273,7 +279,7 @@ test("customer history is paginated, owner-scoped, and represents expired holds"
   }
 });
 
-test("customer cancellation is owner-scoped, idempotent, and restores inventory", async () => {
+test("customer cancellation is owner-scoped, idempotent, and restores inventory", async () => {  // TC-07 [หน้า: ลูกค้า: ประวัติการจอง] ยกเลิกการจองซ้ำได้ผลเดิม และคืนห้องว่าง
   const fixture = await createFixture();
   try {
     const ownerCookie = await fixture.register("booking.cancel@example.test", "BOOK-CANCEL");
@@ -528,7 +534,7 @@ test("reception creates a same-day walk-in and staff views preserve channel dist
   }
 });
 
-test("booking rejects monetary snapshots that exceed DECIMAL(12,2)", async () => {
+test("booking rejects monetary snapshots that exceed DECIMAL(12,2)", async () => {  // TC-08 [หน้า: ลูกค้า: จองห้อง] ปฏิเสธยอดเงินที่เกิน DECIMAL(12,2)
   const fixture = await createFixture();
   try {
     const cookie = await fixture.register("booking.amount@example.test", "BOOK-AMOUNT");

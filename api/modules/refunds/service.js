@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/refunds/service.js
+ * หน้าที่: กฎธุรกิจของโมดูล การคืนเงิน
+ * ลำดับการทำงาน: รับข้อมูลที่ตรวจแล้ว → ตรวจสิทธิ์/กฎธุรกิจ → เรียก repository
+ */
+
 import { routeId } from "../payments/contracts.js";
 import { refundDecision, refundPayout, refundRequest, refundsQuery } from "./contracts.js";
 export class RefundsService {

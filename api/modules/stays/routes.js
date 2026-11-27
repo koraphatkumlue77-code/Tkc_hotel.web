@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/stays/routes.js
+ * หน้าที่: ประกาศ HTTP endpoints ของโมดูล การเข้าพัก Check-in/Check-out
+ * ลำดับการทำงาน: รับ Request → middleware/validation → service → ส่ง Response
+ */
+
 // HTTP endpoints สำหรับจัดห้อง Check-in/Check-out และย้ายห้องฉุกเฉิน
 import { Router } from "express";
 

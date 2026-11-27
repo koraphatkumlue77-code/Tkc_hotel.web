@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/payments/service.js
+ * หน้าที่: กฎธุรกิจของโมดูล การชำระเงิน
+ * ลำดับการทำงาน: รับข้อมูลที่ตรวจแล้ว → ตรวจสิทธิ์/กฎธุรกิจ → เรียก repository
+ */
+
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 

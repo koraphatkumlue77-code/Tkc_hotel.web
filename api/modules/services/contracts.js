@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/services/contracts.js
+ * หน้าที่: ตรวจสอบและแปลงข้อมูล Request ของโมดูล บริการเสริม
+ * ลำดับการทำงาน: รับข้อมูลดิบ → validate/normalize → คืนข้อมูลที่ service ใช้ได้
+ */
+
 import { ApiError } from "../../middleware/errors.js";
 import { requireObject, requireString } from "../../middleware/validation.js";
 import { normalizeIdempotencyKey } from "../payments/contracts.js";

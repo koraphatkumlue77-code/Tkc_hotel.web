@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/tours/service.js
+ * หน้าที่: กฎธุรกิจของโมดูล รอบและการจองทัวร์
+ * ลำดับการทำงาน: รับข้อมูลที่ตรวจแล้ว → ตรวจสิทธิ์/กฎธุรกิจ → เรียก repository
+ */
+
 import { routeId } from "../payments/contracts.js";
 import { roundInput, roundsQuery, tourParticipant, tourParty } from "./contracts.js";
 

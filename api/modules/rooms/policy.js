@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/rooms/policy.js
+ * หน้าที่: กำหนดนโยบายและสิทธิ์ของโมดูล แคตตาล็อกและห้องว่าง
+ * ลำดับการทำงาน: รับบทบาทและสถานะ → ตรวจ transition ที่อนุญาต → คืนผลอนุญาต/ปฏิเสธ
+ */
+
 const TRANSITIONS_BY_ROLE = {
   reception: new Set([
     "AVAILABLE>OCCUPIED",

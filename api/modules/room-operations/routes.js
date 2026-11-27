@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/room-operations/routes.js
+ * หน้าที่: ประกาศ HTTP endpoints ของโมดูล งานสถานะห้องและความเสียหาย
+ * ลำดับการทำงาน: รับ Request → middleware/validation → service → ส่ง Response
+ */
+
 // HTTP endpoints สำหรับแม่บ้าน รายงานความเสียหาย และปิด/เปิดห้องโดยฝ่ายบริหาร
 import { Router } from "express";
 import { requireRoles } from "../auth/session.js";

@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/bookings/routes.js
+ * หน้าที่: ประกาศ HTTP endpoints ของโมดูล การจองห้องพัก
+ * ลำดับการทำงาน: รับ Request → middleware/validation → service → ส่ง Response
+ */
+
 // HTTP endpoints สำหรับสร้าง/อ่าน/ยกเลิกการจองและรายละเอียด; กติกา/SQL อยู่ service.js และ repository.js
 import { Router } from "express";
 

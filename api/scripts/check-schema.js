@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/scripts/check-schema.js
+ * หน้าที่: ตรวจว่า schema ฐานข้อมูลพร้อมสำหรับ API
+ * ลำดับการทำงาน: เชื่อมต่อฐานข้อมูล → ตรวจตาราง/คอลัมน์ → รายงานความพร้อม
+ */
+
 export const EXPECTED_TABLES = Object.freeze([
   "AuditLog",
   "Booking",

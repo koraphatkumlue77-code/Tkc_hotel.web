@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/bookings/money.js
+ * หน้าที่: คำนวณจำนวนเงินของโมดูล การจองห้องพัก
+ * ลำดับการทำงาน: แปลง decimal/cents → คำนวณแบบจำนวนเต็ม → คืนค่าที่ไม่เสียความแม่นยำ
+ */
+
 export function decimalToCents(value) {
   const text = String(value);
   if (!/^\d{1,10}(?:\.\d{1,2})?$/.test(text)) throw new Error("Invalid decimal amount");

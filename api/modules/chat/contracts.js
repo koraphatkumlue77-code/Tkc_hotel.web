@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/chat/contracts.js
+ * หน้าที่: ตรวจสอบและแปลงข้อมูล Request ของโมดูล ข้อความสนทนา
+ * ลำดับการทำงาน: รับข้อมูลดิบ → validate/normalize → คืนข้อมูลที่ service ใช้ได้
+ */
+
 import { ApiError } from "../../middleware/errors.js"; import { requireObject,requireString } from "../../middleware/validation.js";
 export function messageInput(body){return{message:requireString("message",requireObject(body).message,{max:1000})};}
 export function messageQuery(query){return{after:queryInt(query.after??"0","after",0,Number.MAX_SAFE_INTEGER),limit:queryInt(query.limit??"50","limit",1,100)};}

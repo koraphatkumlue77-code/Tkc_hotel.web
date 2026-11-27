@@ -1,3 +1,9 @@
+-- ============================================================================
+-- Schema สำหรับนำเข้าเครื่องมือทำ Database Diagram
+-- แสดงตาราง คอลัมน์ Primary Key และ Foreign Key ของ TKC Hotel
+-- เป็นเอกสารโครงสร้าง ไม่ใช่ migration สำหรับรันกับฐานข้อมูล production
+-- ============================================================================
+
 -- SQL dump generated using DBML (dbml.dbdiagram.io)
 -- Database: MySQL
 -- Generated at: 2026-11-16T13:50:32.290Z

@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/payments/routes.js
+ * หน้าที่: ประกาศ HTTP endpoints ของโมดูล การชำระเงิน
+ * ลำดับการทำงาน: รับ Request → middleware/validation → service → ส่ง Response
+ */
+
 // HTTP endpoints สำหรับอัปโหลดหลักฐาน ตรวจ/รับชำระ และรายงานการเงิน
 import { Router } from "express";
 

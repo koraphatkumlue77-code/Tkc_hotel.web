@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/integration/promotions.test.js
+ * หน้าที่: Integration test ที่ทดสอบ API ร่วมกับฐานข้อมูลจริง
+ * ลำดับการทำงาน: เตรียมฐานข้อมูลทดสอบ → เรียก HTTP API → ตรวจ response/ข้อมูล → cleanup
+ */
+
 import assert from "node:assert/strict";
 import test from "node:test";
 import path from "node:path";
@@ -12,7 +18,7 @@ import { configFromEnvironment, resetTestDatabase } from "../scripts/reset-test-
 const API_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 loadEnvironment({ path: path.join(API_ROOT, ".env.test") });
 
-test("authorized staff create/update promotions while Reception is denied", async () => {
+test("authorized staff create/update promotions while Reception is denied", async () => {  // TC-40 [หน้า: ฝ่ายบริหาร: โปรโมชัน] Management/Superadmin จัดการโปรโมชันได้ Reception ถูกปฏิเสธ
   const fixture = await createFixture();
   try {
     const management = await fixture.employee("promo.manager@example.test", "MANAGEMENT");
@@ -38,7 +44,7 @@ test("authorized staff create/update promotions while Reception is denied", asyn
   } finally { await fixture.close(); }
 });
 
-test("visible attractions are public and staff updates preserve Service identity", async () => {
+test("visible attractions are public and staff updates preserve Service identity", async () => {  // TC-41 [หน้า: ลูกค้า: สถานที่ท่องเที่ยว] สถานที่ท่องเที่ยวแสดงสาธารณะ แก้ไขแล้ว Service เดิมไม่เปลี่ยน
   const fixture = await createFixture();
   try {
     const superadmin = await fixture.employee("attraction.admin@example.test", "SUPERADMIN");

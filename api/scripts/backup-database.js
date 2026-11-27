@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/scripts/backup-database.js
+ * หน้าที่: สำรองฐานข้อมูล development อย่างปลอดภัย
+ * ลำดับการทำงาน: ตรวจชื่อฐานข้อมูล → เรียก mysqldump → ตรวจไฟล์ → ตั้งชื่อและเก็บ backup
+ */
+
 import "dotenv/config";
 
 import { createWriteStream } from "node:fs";

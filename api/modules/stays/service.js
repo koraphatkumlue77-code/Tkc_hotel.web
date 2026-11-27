@@ -1,3 +1,9 @@
+/**
+ * โครงสร้างไฟล์: api/modules/stays/service.js
+ * หน้าที่: กฎธุรกิจของโมดูล การเข้าพัก Check-in/Check-out
+ * ลำดับการทำงาน: รับข้อมูลที่ตรวจแล้ว → ตรวจสิทธิ์/กฎธุรกิจ → เรียก repository
+ */
+
 import { ApiError } from "../../middleware/errors.js";
 import {
   validateAssignment,

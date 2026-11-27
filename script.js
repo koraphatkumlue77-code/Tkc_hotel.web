@@ -1,5 +1,21 @@
 'use strict';
 
+/*
+ * ============================================================
+ * โครงสร้างไฟล์ script.js
+ * 1. API CLIENT              เรียก API และแปลง error เป็นรูปแบบกลาง
+ * 2. NAVIGATION             เมนู responsive และการสลับหน้าลูกค้า/พนักงาน
+ * 3. AUTH & SESSION         สมัคร Login Logout และโหลด session เดิม
+ * 4. ROOMS & BOOKINGS       ค้นหาห้อง คำนวณยอด และสร้างรายการจอง
+ * 5. FACILITIES & TOURS     โหลดบริการ รอบทัวร์ และส่งคำขอจอง
+ * 6. PAYMENTS & REFUNDS     ส่งสลิป ตรวจรายการ และคำขอคืนเงิน
+ * 7. STAFF WORKFLOWS        แดชบอร์ด สิทธิ์พนักงาน และสถานะห้อง
+ * 8. CHAT & REVIEWS         ข้อความสนทนาและรีวิวหลัง Check-out
+ * 9. INITIALISATION         ผูก event และโหลดข้อมูลเริ่มต้นของหน้า
+ * ============================================================
+ */
+
+// ตัวช่วยค้นหา element ตัวแรกจาก CSS selector เพื่อลดการเขียนซ้ำ
 const $ = selector => document.querySelector(selector);
 
 // จุดเรียก API กลางของหน้าเว็บ: ปรับ cookie, header และการแปลง error ของคำขอได้ที่นี่
@@ -26,6 +42,9 @@ async function apiFetch(path, options = {}) {
 const menuToggle = $('#menu-toggle');
 const mainNav = $('#main-nav');
 
+
+// ═══ ส่วน NAVIGATION: เมนู hamburger สำหรับมือถือ ═══
+// คลิกปุ่ม hamburger เพื่อเปิด/ปิดเมนูบนมือถือ
 menuToggle?.addEventListener('click', () => {
   const isOpen = mainNav?.classList.toggle('open');
   menuToggle.setAttribute('aria-expanded', String(Boolean(isOpen)));
@@ -114,6 +133,8 @@ async function renderStaffBookingHistory(role) {
   }
 }
 
+
+// โหลดรายละเอียดการจองแบบเต็ม (ห้อง, บริการ, การชำระเงิน) แล้วแสดงใน panel
 async function loadStaffBookingDetail(bookingId, prefix) {
   const pane = $(`#${prefix}-live-booking-detail`);
   if (!pane) return;
@@ -212,6 +233,9 @@ async function loadStaffBookingDetail(bookingId, prefix) {
   }
 }
 
+
+// ═══ ส่วน Global Click Handlers ═══
+// จัดการ event click ต่างๆ ที่ผูกกับ document เช่น ปุ่ม settlement, check-in, check-out
 document.addEventListener('click', event => {
   const refresh = event.target.closest('[data-refresh-staff-bookings]');
   if (refresh) {
@@ -335,6 +359,8 @@ document.addEventListener('click', async event => {
   }
 });
 
+
+// ฟอร์มเพิ่ม/แก้ไขบริการ (เช่น มินิบาร์, สปา) สำหรับ superadmin
 staffServiceForm?.addEventListener('submit', async event => {
   event.preventDefault();
   if (!staffServiceBooking) return;
@@ -456,7 +482,7 @@ function renderCatalogConsumers() {
       <td>${room.minGuests ? `พักได้ ${guestRange(room)}` : `สูงสุด ${room.capacity} คน`}</td>
       <td><strong>฿${money(room.price)}</strong></td>
       <td><strong>${money(room.inventory)} ห้อง</strong><small>ภายใต้ TKC Wekes Hotel</small></td>
-      <td><button type="button" class="link-edit" data-edit-room-type="${room.id}">แก้ไข</button></td>
+      <td><button type="button" class="link-edit" data-edit-room-type="${room.id}">แก้ไข</button><button type="button" class="link-delete" data-delete-room-type="${room.id}">ลบ</button></td>
     </tr>`).join('');
 }
 
@@ -469,6 +495,8 @@ function clampRoomGuests(room, guests) {
   return Math.max(room.minGuests ?? 1, Math.min(room.capacity, guests));
 }
 
+
+// แสดงผลห้องพักในหน้าค้นหา (search results) พร้อมราคาและรูปภาพ
 function renderRooms(list) {
   const roomGrid = $('#room-grid');
   const emptyState = $('#empty-state');
@@ -530,6 +558,8 @@ async function loadRoomCatalog() {
   }
 }
 
+
+// สร้าง/แก้ไขประเภทห้อง (superadmin) — ถามชื่อ, ราคา, จำนวนผู้เข้าพัก ผ่าน prompt
 function promptRoomType(current = {}) {
   const name = window.prompt('ชื่อประเภทห้อง', current.name || '');
   if (name === null) return null;
@@ -555,6 +585,26 @@ $('#create-room-type')?.addEventListener('click', async buttonEvent => {
   finally { button.disabled = false; }
 });
 
+// ปุ่มลบประเภทห้อง (superadmin) — ยืนยันก่อน แล้วเรียก DELETE /api/staff/room-types/:id
+$('#room-type-summary-body')?.addEventListener('click', async event => {
+  const button = event.target.closest('[data-delete-room-type]');
+  if (!button) return;
+  const current = rooms.find(room => String(room.id) === button.dataset.deleteRoomType);
+  if (!current) return toast('ไม่พบประเภทห้อง กรุณาโหลดหน้าใหม่');
+  const ok = window.confirm(`ลบประเภทห้อง "${current.name}" และห้องทั้งหมด ${money(current.inventory)} ห้องในประเภทนี้?\nลบแล้วกู้คืนไม่ได้`);
+  if (!ok) return;
+  button.disabled = true;
+  try {
+    await apiFetch(`/api/staff/room-types/${current.id}`, { method: 'DELETE' });
+    await loadRoomCatalog();
+    toast('ลบประเภทห้องแล้ว');
+  } catch (error) {
+    toast(error.code === 'ROOM_TYPE_IN_USE' || /bookings|referenced/i.test(error.message)
+      ? 'ลบไม่ได้ เพราะประเภทห้องนี้มีประวัติการจองแล้ว'
+      : error.message);
+  } finally { button.disabled = false; }
+});
+
 $('#room-type-summary-body')?.addEventListener('click', async event => {
   const button = event.target.closest('[data-edit-room-type]');
   if (!button) return;
@@ -571,6 +621,8 @@ $('#room-type-summary-body')?.addEventListener('click', async event => {
   finally { button.disabled = false; }
 });
 
+
+// โหลดและแสดงรายการห้องทั้งหมดในหน้า superadmin (แยกตามประเภท)
 async function renderSuperadminRoomsApi() {
   const target = $('#superadmin-room-list');
   const roomTypeFilter = $('#superadmin-room-type-filter');
@@ -599,6 +651,8 @@ async function renderSuperadminRoomsApi() {
 
 $('#superadmin-room-type-filter')?.addEventListener('change', renderSuperadminRoomsApi);
 
+
+// โหลดรายการห้องทั้งหมดสำหรับพนักงาน (ใช้ร่วมกันหลาย role)
 async function loadAllStaffRooms(roomTypeId = null) {
   const rooms = [];
   for (let page = 1; page <= 100; page += 1) {
@@ -611,6 +665,8 @@ async function loadAllStaffRooms(roomTypeId = null) {
   return rooms;
 }
 
+
+// บันทึกประเภทห้องใหม่ หรืออัปเดตประเภทห้องเดิม (superadmin)
 async function saveRoomCatalog(room, update = false) {
   const { data: roomTypes } = await apiFetch('/api/room-types');
   const choices = roomTypes.map(type => `${type.id}=${type.name}`).join(', ');
@@ -694,6 +750,9 @@ const reviewPromptedBookingIds = new Set();
 let reviewPromptCheckInFlight = false;
 let reviewPromptShownThisSession = false;
 
+
+// ═══ ส่วนค้นหาและจองห้อง (Search & Booking) ═══
+// ตรวจสอบวันเข้า-ออก: ถ้าวันออกน้อยกว่าวันเข้า ให้ปรับอัตโนมัติ
 function syncDates(checkIn, checkOut) {
   checkIn.min = today;
   checkOut.min = addDay(checkIn.value >= today ? checkIn.value : today);
@@ -702,6 +761,8 @@ function syncDates(checkIn, checkOut) {
   );
 }
 
+
+// ตรวจว่า check-in/check-out เป็นวันที่ถูกต้อง (ไม่ใช่วันเดียวกัน, ไม่ย้อนหลัง)
 function validStay(checkIn, checkOut) {
   return Boolean(checkIn && checkOut && checkIn >= today && checkOut > checkIn);
 }
@@ -713,6 +774,8 @@ for (const [checkIn, checkOut] of [[searchIn, searchOut], [modalIn, modalOut]]) 
   }
 }
 
+
+// ส่งฟอร์มค้นหาห้อง: เรียก API ค้นหาห้องว่างตามวันที่และจำนวนคน แล้วแสดงผล
 $('#search-form').addEventListener('submit', async event => {
   event.preventDefault();
   if (!validStay(searchIn.value, searchOut.value)) return;
@@ -749,6 +812,8 @@ $('#search-form').addEventListener('submit', async event => {
   }
 });
 
+
+// ล้างผลค้นหาและกลับไปหน้ารายการประเภทห้อง
 function resetRoomSearch() {
   renderRooms(rooms);
   $('#room-type').value = 'all';
@@ -852,6 +917,8 @@ function updateBookingTotal() {
   $('#modal-total-price').textContent = money(due);
 }
 
+
+// เปิด dialog สร้างการจอง: เติมข้อมูลห้องที่เลือก, คำนวณยอด, แสดงฟอร์ม
 function openBooking(room) {
   bookingForm.reset();
   breakfastOptions.replaceChildren();
@@ -954,11 +1021,16 @@ bookingForm.addEventListener('submit', async event => {
   }
 });
 
+
+// ═══ ส่วนโปรไฟล์ลูกค้า (Customer Profile) ═══
+// ปิดเมนู dropdown ของโปรไฟล์ลูกค้า
 function closeCustomerProfileMenu() {
   customerProfileMenu.hidden = true;
   customerProfileToggle.setAttribute('aria-expanded', 'false');
 }
 
+
+// แสดงข้อมูลโปรไฟล์ลูกค้า (ชื่อ, อีเมล) ใน header
 function renderCustomerProfile(principal) {
   $('#profile-trigger-name').textContent = principal.fullName;
   $('#profile-full-name').textContent = principal.fullName;
@@ -968,6 +1040,8 @@ function renderCustomerProfile(principal) {
     : 'สมาชิก TKC';
 }
 
+
+// เริ่ม session ลูกค้า: บันทึกข้อมูลผู้ใช้, แสดงโปรไฟล์, ตรวจรีวิวค้าง
 function startCustomerSession(principal) {
   customerPrincipal = principal;
   customerEmail = principal.email;
@@ -985,6 +1059,8 @@ function startCustomerSession(principal) {
   if (room) requestAnimationFrame(() => openBooking(room));
 }
 
+
+// จบ session ลูกค้า: ซ่อนโปรไฟล์, เคลียร์ข้อมูลในหน่วยความจำ
 function endCustomerSession() {
   customerPrincipal = null;
   customerEmail = '';
@@ -1119,6 +1195,8 @@ function renderMyBookings(bookings, focusReviewBookingId = null) {
   }
 }
 
+
+// เปิดหน้ารายการจองของลูกค้า: โหลดจาก API แล้ว render
 async function openMyBookings({ focusReviewBookingId = null } = {}) {
   if (!customerEmail) return;
   if (myBookingsRefreshInFlight) return;
@@ -1138,6 +1216,8 @@ async function openMyBookings({ focusReviewBookingId = null } = {}) {
   }
 }
 
+
+// ตรวจว่าลูกค้ามีรีวิวค้างหลัง check-out หรือไม่ ถ้ามีจะเปิดให้เขียนรีวิว
 async function promptForPendingCheckoutReview() {
   if (!customerEmail || reviewPromptCheckInFlight || reviewPromptShownThisSession) return;
   reviewPromptCheckInFlight = true;
@@ -1242,6 +1322,8 @@ myBookingsList.addEventListener('submit', async event => {
 });
 
 bookingsButton.addEventListener('click', openMyBookings);
+
+// ออกจากระบบลูกค้า: เรียก API logout แล้วรีเซ็ตหน้าจอ
 async function signOutCustomer() {
   await apiFetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
   endCustomerSession();
@@ -1251,6 +1333,8 @@ async function signOutCustomer() {
 $('#customer-sign-out').addEventListener('click', signOutCustomer);
 $('#profile-sign-out').addEventListener('click', signOutCustomer);
 
+
+// เปิด dialog แก้ไขโปรไฟล์ลูกค้า (ชื่อ, เบอร์โทร)
 $('#open-profile-edit').addEventListener('click', () => {
   closeCustomerProfileMenu();
   const form = $('#profile-edit-form');
@@ -1261,6 +1345,8 @@ $('#open-profile-edit').addEventListener('click', () => {
   $('#profile-edit-dialog').showModal();
 });
 
+
+// บันทึกข้อมูลโปรไฟล์ลูกค้าที่แก้ไข
 $('#profile-edit-form').addEventListener('submit', async event => {
   event.preventDefault();
   const errorText = $('#profile-edit-error');
@@ -1286,6 +1372,8 @@ $('#profile-edit-form').addEventListener('submit', async event => {
   }
 });
 
+
+// เปิด dialog เปลี่ยนรหัสผ่านลูกค้า
 $('#open-change-password').addEventListener('click', () => {
   closeCustomerProfileMenu();
   $('#change-password-form').reset();
@@ -1293,6 +1381,8 @@ $('#open-change-password').addEventListener('click', () => {
   $('#change-password-dialog').showModal();
 });
 
+
+// ส่งฟอร์มเปลี่ยนรหัสผ่าน: ตรวจรหัสเก่า + ยืนยันรหัสใหม่
 $('#change-password-form').addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.target;
@@ -1352,6 +1442,9 @@ document.querySelectorAll('[data-login]').forEach(button => {
   });
 });
 
+
+// ═══ ส่วน Login / Register ═══
+// ส่งฟอร์ม login: ถ้าเป็นพนักงานจะเข้า staff system, ถ้าเป็นลูกค้าจะเข้า customer session
 $('#login-form')?.addEventListener('submit', async event => {
   event.preventDefault();
   const email = $('#login-email')?.value.trim().toLowerCase();
@@ -1405,6 +1498,8 @@ $('#register-form')?.addEventListener('reset', () => {
   registerPasswordError.hidden = true;
   $('#reg-confirm-password').removeAttribute('aria-invalid');
 });
+
+// ส่งฟอร์มสมัครสมาชิก: สร้างบัญชีลูกค้าใหม่ แล้ว login อัตโนมัติ
 $('#register-form')?.addEventListener('submit', async event => {
   event.preventDefault();
   const confirmation = $('#reg-confirm-password');
@@ -1440,6 +1535,9 @@ $('#register-form')?.addEventListener('submit', async event => {
   }
 });
 
+
+// ═══ ส่วน Session Management ═══
+// แปลงข้อมูลพนักงานเป็นรูปแบบที่ใช้ใน dashboard (role, ชื่อ)
 function staffPrincipal(principal) {
   const role = principal.role === 'management' ? 'executive' : principal.role;
   return {
@@ -1449,6 +1547,8 @@ function staffPrincipal(principal) {
   };
 }
 
+
+// โหลด session เดิมจาก cookie: ถ้าเคย login ไว้จะกลับเข้าระบบอัตโนมัติ
 async function restoreSession() {
   try {
     const { data } = await apiFetch('/api/auth/me');
@@ -1500,6 +1600,8 @@ async function facilityBookingOptions(kind) {
   );
 }
 
+
+// ดึงข้อมูลการจองบริการเสริมที่กำลังเลือกอยู่
 function currentFacilityBooking() {
   return activeFacilityContext?.bookings.find(item => item.value === facilityForm.elements.booking_room.value);
 }
@@ -1521,6 +1623,8 @@ function facilityLocationName(round) {
   return destination || (activeFacilityContext.kind === 'market' ? 'ตลาดกลางคืน' : '');
 }
 
+
+// อัปเดตจำนวนคน ราคารวม และปุ่มเพิ่ม/ลด ในฟอร์มจองบริการเสริม
 function updateFacilityQuantity() {
   const booking = currentFacilityBooking();
   const round = currentFacilityRound();
@@ -1538,6 +1642,8 @@ function updateFacilityQuantity() {
     : 'ยังไม่มีรอบที่ว่างในวันที่เลือก';
 }
 
+
+// แสดงตารางเวลาที่ว่างของบริการเสริม/ทัวร์
 function renderFacilityTimes() {
   const rounds = tourFacilityKinds.has(activeFacilityContext.kind)
     ? activeFacilityContext.rounds.filter(round => String(round.serviceId) === facilityLocation.value)
@@ -1645,6 +1751,8 @@ document.querySelectorAll('[data-facility]').forEach(button => {
   });
 });
 
+
+// สรุปการจองบริการเสริม: แสดงหน้ายืนยันก่อนส่ง
 facilityForm.addEventListener('submit', event => {
   event.preventDefault();
   const selected = new FormData(facilityForm);
@@ -1673,6 +1781,8 @@ $('#edit-facility').addEventListener('click', () => {
   facilityForm.elements.date.focus();
 });
 
+
+// ยืนยันการจองบริการเสริม: ส่ง API สร้าง booking แล้วปิด dialog
 $('#confirm-facility').addEventListener('click', async event => {
   const selected = activeFacilityContext?.bookings.find(item => item.value === facilityForm.elements.booking_room.value);
   if (!selected) return;
@@ -1716,6 +1826,9 @@ $('#confirm-facility').addEventListener('click', async event => {
   } finally { confirmButton.disabled = false; }
 });
 
+
+// ═══ ส่วนแชท (Chat) ═══
+// เปิด/ปิดแผงแชทสำหรับลูกค้า
 $('#chat-toggle')?.addEventListener('click', () => {
   const panel = $('#chat-panel');
   if (panel) panel.hidden = !panel.hidden;
@@ -1723,6 +1836,8 @@ $('#chat-toggle')?.addEventListener('click', () => {
 $('#chat-close')?.addEventListener('click', () => { if ($('#chat-panel')) $('#chat-panel').hidden = true; });
 document.querySelectorAll('[data-open-chat]').forEach(b => b.addEventListener('click', () => { if ($('#chat-panel')) $('#chat-panel').hidden = false; }));
 
+
+// ส่งข้อความแชทจากลูกค้าไปยัง reception
 $('#chat-form')?.addEventListener('submit', event => {
   event.preventDefault();
   const input = $('#chat-input');
@@ -1746,6 +1861,9 @@ $('#chat-form')?.addEventListener('submit', event => {
 });
 
 let toastTimer;
+
+// ═══ ส่วน Utility (ตัวช่วยทั่วไป) ═══
+// แสดงข้อความแจ้งเตือนชั่วคราว (toast notification) ที่มุมบนขวา
 function toast(message) {
   const toastEl = $('#toast');
   if (!toastEl) return;
@@ -1800,6 +1918,8 @@ async function renderAccountingPayments() {
 
 const accountingPaymentsCard = $('#accounting-payments-card');
 const accountingPaymentsExpand = $('#toggle-accounting-payments-fullscreen');
+
+// สลับการแสดงผลรายการชำระเงินแบบย่อ/ขยาย
 function setAccountingPaymentsExpanded(expanded) {
   accountingPaymentsCard?.classList.toggle('is-expanded', expanded);
   if (accountingPaymentsExpand) {
@@ -1876,6 +1996,8 @@ paymentDialog.addEventListener('close', () => {
   reviewingPayment = null;
 });
 
+
+// บันทึกผลตรวจสอบการชำระเงิน: อนุมัติ (approve) หรือปฏิเสธ (reject)
 async function savePaymentReview(decision, reason = '') {
   if (currentStaffSession?.role !== 'accounting' || reviewingPayment?.status !== 'SUBMITTED') return;
   const paymentId = reviewingPayment.id;
@@ -1903,15 +2025,24 @@ async function renderPromotions() {
   try {
     const { data } = await apiFetch('/api/staff/promotions');
     target.innerHTML = data.length ? data.map(item => `
-      <div class="promo-card">
+      <div class="promo-card${item.active ? '' : ' inactive'}">
         <span class="promo-code">${escapeHtml(item.code)}</span>
         <strong>${escapeHtml(item.name)} · ลด ${escapeHtml(item.discountPercent)}%</strong>
-        <small>${item.active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'} · ลำดับ ${item.priority}</small>
-        <button type="button" class="link-edit" data-edit-promotion="${item.id}">แก้ไขโปรโมชัน</button>
+        <small><span class="promo-badge ${item.active ? 'active' : 'inactive'}">${item.active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}</span> · ลำดับ ${item.priority}</small>
+        <div class="promo-card-actions">
+          <button type="button" class="link-edit" data-edit-promotion="${item.id}">✏️ แก้ไข</button>
+          <span class="promo-actions-sep">|</span>
+          <button type="button" class="promo-action-toggle ${item.active ? 'toggle-off' : 'toggle-on'}" data-toggle-promotion="${item.id}" data-current-active="${item.active}">${item.active ? '⏸ ปิดใช้' : '▶ เปิดใช้'}</button>
+          <span class="promo-actions-sep">|</span>
+          <button type="button" class="promo-action-delete" data-delete-promotion="${item.id}" data-promo-name="${escapeHtml(item.name)}" data-promo-code="${escapeHtml(item.code)}">🗑 ลบ</button>
+        </div>
       </div>`).join('') : '<p>ยังไม่มีโปรโมชั่น</p>';
   } catch (error) { target.innerHTML = `<p>${escapeHtml(error.message)}</p>`; }
 }
 
+
+// ═══ ส่วนสถานที่ท่องเที่ยว (Attractions) ═══
+// สร้าง/แก้ไขสถานที่ท่องเที่ยว (superadmin) — ถามข้อมูลผ่าน prompt
 function promptAttraction(current = {}) {
   const inferredType = current.name?.startsWith('ชมพระอาทิตย์ตก - ')
     ? '1' : current.name?.startsWith('เที่ยวตลาดกลางคืน - ') || current.name === 'เที่ยวตลาดกลางคืน' ? '2' : '';
@@ -1955,6 +2086,8 @@ function promptAttraction(current = {}) {
   };
 }
 
+
+// โหลดและแสดงรายการสถานที่ท่องเที่ยวในหน้า superadmin
 async function renderSuperadminAttractions() {
   const target = $('#superadmin-activity-list');
   if (!target) return;
@@ -2001,6 +2134,9 @@ $('#superadmin-activity-list')?.addEventListener('click', async event => {
   finally { button.disabled = false; }
 });
 
+
+// ═══ ส่วนคืนเงิน (Refunds) ═══
+// โหลดและแสดงคำขอคืนเงิน ตามสิทธิ์ของ role (executive หรือ accounting)
 async function renderRefunds(targetId, role) {
   const target = $(`#${targetId}`);
   if (!target) return;
@@ -2044,59 +2180,112 @@ $('#accounting-refund-list')?.addEventListener('click', async event => {
   } catch (error) { toast(error.message); button.disabled = false; }
 });
 
-$('#create-promotion')?.addEventListener('click', async () => {
-  const code = window.prompt('รหัสโปรโมชั่น'); if (!code) return;
-  const name = window.prompt('ชื่อโปรโมชั่น'); if (!name) return;
-  const discountPercent = window.prompt('เปอร์เซ็นต์ส่วนลด เช่น 10.00'); if (!discountPercent) return;
-  try {
-    await apiFetch('/api/staff/promotions', { method: 'POST', body: JSON.stringify({ code, name, discountPercent, priority: 0, validFrom: null, validUntil: null, active: true }) });
-    await renderPromotions(); toast('สร้างโปรโมชั่นแล้ว');
-  } catch (error) { toast(error.message); }
+
+// เปิด dialog สร้างโปรโมชันใหม่ (ใช้ dialog เดียวกับแก้ไข แต่ล้างข้อมูลเดิม)
+$('#create-promotion')?.addEventListener('click', () => {
+  $('#promo-edit-id').value = '';
+  $('#promo-edit-code').value = '';
+  $('#promo-edit-name').value = '';
+  $('#promo-edit-discount').value = '';
+  $('#promo-edit-priority').value = '0';
+  $('#promo-edit-valid-from').value = '';
+  $('#promo-edit-valid-until').value = '';
+  $('#promo-edit-active').checked = true;
+  $('#promo-edit-error').hidden = true;
+  $('#promotion-edit-heading').textContent = 'สร้างโปรโมชัน';
+  $('#promotion-edit-dialog').showModal();
 });
 
+// === PROMOTION: Edit via dialog ===
 $('#executive-promotion-list')?.addEventListener('click', async event => {
-  const button = event.target.closest('[data-edit-promotion]');
-  if (!button) return;
+  const editBtn = event.target.closest('[data-edit-promotion]');
+  if (editBtn) {
+    editBtn.disabled = true;
+    try {
+      const { data } = await apiFetch('/api/staff/promotions');
+      const p = data.find(item => String(item.id) === editBtn.dataset.editPromotion);
+      if (!p) throw new Error('ไม่พบโปรโมชันนี้แล้ว กรุณาโหลดรายการใหม่');
+      $('#promo-edit-id').value = p.id;
+      $('#promo-edit-code').value = p.code;
+      $('#promo-edit-name').value = p.name;
+      $('#promo-edit-discount').value = p.discountPercent;
+      $('#promo-edit-priority').value = p.priority;
+      $('#promo-edit-valid-from').value = p.validFrom ? p.validFrom.slice(0, 16) : '';
+      $('#promo-edit-valid-until').value = p.validUntil ? p.validUntil.slice(0, 16) : '';
+      $('#promo-edit-active').checked = p.active;
+      $('#promo-edit-error').hidden = true;
+      $('#promotion-edit-heading').textContent = 'แก้ไขโปรโมชัน';
+      $('#promotion-edit-dialog').showModal();
+    } catch (error) { toast(error.message); }
+    finally { editBtn.disabled = false; }
+    return;
+  }
 
-  button.disabled = true;
+  // === PROMOTION: Toggle active/inactive ===
+  const toggleBtn = event.target.closest('[data-toggle-promotion]');
+  if (toggleBtn) {
+    toggleBtn.disabled = true;
+    try {
+      const newActive = toggleBtn.dataset.currentActive !== 'true';
+      await apiFetch(`/api/staff/promotions/${toggleBtn.dataset.togglePromotion}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ active: newActive })
+      });
+      await renderPromotions();
+      toast(newActive ? 'เปิดใช้โปรโมชันแล้ว' : 'ปิดใช้โปรโมชันแล้ว');
+    } catch (error) { toast(error.message); }
+    finally { toggleBtn.disabled = false; }
+    return;
+  }
+
+  // === PROMOTION: Delete with confirmation ===
+  const deleteBtn = event.target.closest('[data-delete-promotion]');
+  if (deleteBtn) {
+    $('#promo-delete-id').value = deleteBtn.dataset.deletePromotion;
+    $('#promo-delete-info').textContent = `${deleteBtn.dataset.promoCode} — ${deleteBtn.dataset.promoName}`;
+    $('#promotion-delete-dialog').showModal();
+  }
+});
+
+// promotion edit/create form submit
+$('#promotion-edit-form')?.addEventListener('submit', async event => {
+  event.preventDefault();
+  const id = $('#promo-edit-id').value;
+  const isCreate = !id;
+  const errorEl = $('#promo-edit-error');
+  const payload = {
+    code: $('#promo-edit-code').value.trim(),
+    name: $('#promo-edit-name').value.trim(),
+    discountPercent: $('#promo-edit-discount').value,
+    priority: Number($('#promo-edit-priority').value),
+    validFrom: $('#promo-edit-valid-from').value || null,
+    validUntil: $('#promo-edit-valid-until').value || null,
+    active: $('#promo-edit-active').checked
+  };
   try {
-    const { data } = await apiFetch('/api/staff/promotions');
-    const promotion = data.find(item => String(item.id) === button.dataset.editPromotion);
-    if (!promotion) throw new Error('ไม่พบโปรโมชันนี้แล้ว กรุณาโหลดรายการใหม่');
-
-    const code = window.prompt('รหัสโปรโมชัน', promotion.code);
-    if (code === null) return;
-    const name = window.prompt('ชื่อโปรโมชัน', promotion.name);
-    if (name === null) return;
-    const discountPercent = window.prompt('เปอร์เซ็นต์ส่วนลด', promotion.discountPercent);
-    if (discountPercent === null) return;
-    const priorityValue = window.prompt('ลำดับการใช้ (ตัวเลข)', String(promotion.priority));
-    if (priorityValue === null) return;
-    const validFrom = window.prompt('เริ่มใช้ (วันเวลา ISO; เว้นว่างถ้าไม่กำหนด)', promotion.validFrom || '');
-    if (validFrom === null) return;
-    const validUntil = window.prompt('สิ้นสุด (วันเวลา ISO; เว้นว่างถ้าไม่กำหนด)', promotion.validUntil || '');
-    if (validUntil === null) return;
-    const activeValue = window.prompt('สถานะโปรโมชัน (เปิด/ปิด)', promotion.active ? 'เปิด' : 'ปิด');
-    if (activeValue === null) return;
-    if (!['เปิด', 'ปิด'].includes(activeValue.trim())) throw new Error('สถานะต้องเป็น “เปิด” หรือ “ปิด”');
-
-    await apiFetch(`/api/staff/promotions/${promotion.id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({
-        code,
-        name,
-        discountPercent,
-        priority: Number(priorityValue),
-        validFrom: validFrom.trim() || null,
-        validUntil: validUntil.trim() || null,
-        active: activeValue.trim() === 'เปิด'
-      })
-    });
+    if (isCreate) {
+      await apiFetch('/api/staff/promotions', { method: 'POST', body: JSON.stringify(payload) });
+    } else {
+      await apiFetch(`/api/staff/promotions/${id}`, { method: 'PATCH', body: JSON.stringify(payload) });
+    }
+    $('#promotion-edit-dialog').close();
     await renderPromotions();
-    toast('บันทึกการแก้ไขโปรโมชันแล้ว');
+    toast(isCreate ? 'สร้างโปรโมชันแล้ว' : 'บันทึกการแก้ไขโปรโมชันแล้ว');
   } catch (error) {
-    toast(error.message);
-  } finally { button.disabled = false; }
+    errorEl.textContent = error.message;
+    errorEl.hidden = false;
+  }
+});
+
+// promotion delete confirm
+$('#promo-delete-confirm')?.addEventListener('click', async () => {
+  const id = $('#promo-delete-id').value;
+  try {
+    await apiFetch(`/api/staff/promotions/${id}`, { method: 'DELETE' });
+    $('#promotion-delete-dialog').close();
+    await renderPromotions();
+    toast('ลบโปรโมชันแล้ว');
+  } catch (error) { toast(error.message); }
 });
 
 $('#approve-slip').addEventListener('click', () => savePaymentReview('approve'));
@@ -2111,6 +2300,9 @@ $('#reject-slip-form').addEventListener('submit', event => {
   }
 });
 
+
+// ═══ ส่วนสรุปการเงิน (Financial Summary) ═══
+// โหลดสรุปยอดรายรับ-รายจ่ายจาก API แล้วแสดงเป็น KPI cards
 async function renderFinancialSummary(targetId) {
   const target = $(`#${targetId}`);
   if (!target) return;
@@ -2130,6 +2322,8 @@ async function renderFinancialSummary(targetId) {
   }
 }
 
+
+// โหลดรายการชำระเงินทั้งหมดสำหรับหน้า accounting
 async function loadAllAccountingPayments() {
   const payments = [];
   for (let page = 1; page <= 100; page += 1) {
@@ -2140,6 +2334,8 @@ async function loadAllAccountingPayments() {
   return payments;
 }
 
+
+// โหลดและแสดงรายการชำระเงินในหน้า executive
 async function renderExecutivePayments() {
   const target = $('#executive-payment-list');
   if (!target) return;
@@ -2163,11 +2359,16 @@ async function renderExecutivePayments() {
   } catch (error) { target.innerHTML = `<tr><td colspan="6">${escapeHtml(error.message)}</td></tr>`; }
 }
 
+
+// ═══ ส่วนส่งออกรายงาน (CSV Export) ═══
+// แปลงค่าเป็นรูปแบบ CSV cell (ใส่ quotes ถ้ามีอักขระพิเศษ)
 function csvCell(value) {
   const safe = String(value ?? '').replace(/^[=+@-]/, "'$&");
   return `"${safe.replaceAll('"', '""')}"`;
 }
 
+
+// ส่งออกรายงานการเงินเป็นไฟล์ CSV สำหรับ executive
 $('#export-executive-report')?.addEventListener('click', async event => {
   const button = event.currentTarget;
   button.disabled = true;
@@ -2195,6 +2396,9 @@ $('#export-executive-report')?.addEventListener('click', async event => {
   finally { button.disabled = false; }
 });
 
+
+// ═══ ส่วน Dashboard (ภาพรวม) ═══
+// โหลดข้อมูลสรุปภาพรวมของโรงแรม (จำนวนจอง, รายได้, ห้องว่าง) แล้วแสดงเป็น KPI
 async function renderDashboardSummary() {
   try {
     const { data } = await apiFetch('/api/staff/dashboard-summary');
@@ -2258,6 +2462,8 @@ async function previewReceptionSettlement() {
   }
 }
 
+
+// แสดง/ซ่อนส่วนชำระเงินในหน้า settlement
 function setSettlementPaymentVisible(visible) {
   const fields = $('#reception-settlement-payment-fields');
   fields.hidden = !visible;
@@ -2267,6 +2473,8 @@ function setSettlementPaymentVisible(visible) {
   });
 }
 
+
+// แสดงตัวเลือกห้องพักสำหรับ check-in (เลือกห้องจริงให้ลูกค้า)
 async function renderSettlementRoomChoices(booking, action) {
   const container = $('#reception-settlement-room-choices');
   if (action !== 'CHECK_IN') return;
@@ -2327,6 +2535,8 @@ $('#reception-payment-form')?.addEventListener('change', event => {
   }
 });
 
+
+// ส่งฟอร์มชำระเงิน ณ เคาน์เตอร์: อัปโหลดสลิปและบันทึกการชำระ
 $('#reception-payment-form')?.addEventListener('submit', async event => {
   event.preventDefault();
   if (!['reception', 'superadmin'].includes(currentStaffSession?.role)) return;
@@ -2469,6 +2679,8 @@ async function loadStaffRoomsApi(roomTypeId = 'all') {
   return response.data;
 }
 
+
+// โหลดรายการประเภทห้องสำหรับ dropdown filter ของ reception
 async function loadReceptionRoomTypes() {
   if (!receptionRoomTypeFilter || receptionRoomTypeFilter.options.length > 1) return;
   const { data } = await apiFetch('/api/room-types');
@@ -2477,6 +2689,8 @@ async function loadReceptionRoomTypes() {
   }
 }
 
+
+// โหลดและแสดงสถานะห้องพักทั้งหมดในหน้า reception (ว่าง, มีคนเข้าพัก, ซ่อม)
 async function renderReceptionRoomsApi() {
   receptionRoomList.innerHTML = '<tr><td colspan="5">กำลังโหลดห้องจากฐานข้อมูล...</td></tr>';
   try {
@@ -2498,6 +2712,8 @@ async function renderReceptionRoomsApi() {
   }
 }
 
+
+// แสดงจำนวนห้องแยกตามสถานะ (ว่าง/เข้าพัก/ซ่อม) เป็น badge
 function renderReceptionRoomCounts(summary) {
   const values = summary
     ? [summary.available, summary.booked, summary.occupied, summary.cleaning, summary.outOfService]
@@ -2518,6 +2734,9 @@ receptionRoomList.addEventListener('click', async event => {
   } catch (error) { toast(error.message); }
 });
 
+
+// ═══ ส่วนแม่บ้าน (Housekeeping) ═══
+// โหลดสรุปจำนวนห้องที่รอทำความสะอาดสำหรับ reception
 async function renderCleaningSummaryApi() {
   try {
     const { data } = await apiFetch('/api/housekeeping/cleaning');
@@ -2527,6 +2746,8 @@ async function renderCleaningSummaryApi() {
   } catch (error) { $('#reception-cleaning-list').textContent = error.message; }
 }
 
+
+// โหลดกิจกรรมล่าสุดของ reception (เช่น check-in, check-out วันนี้)
 async function renderReceptionActivities() {
   const target = $('#reception-activity-summary');
   if (!target) return;
@@ -2630,6 +2851,8 @@ apiDamageForm.addEventListener('submit', async event => {
   finally { submit.disabled = false; }
 });
 
+
+// โหลดและแสดงรายการรายงานความเสียหาย
 async function renderDamageReportsApi(target) {
   if (!target) return;
   target.innerHTML = '<p>กำลังโหลดรายงานความเสียหาย...</p>';
@@ -2654,12 +2877,17 @@ $('#executive-damage-list')?.addEventListener('click', async event => {
   catch (error) { toast(error.message); }
 });
 
+
+// ═══ ส่วนซ่อมบำรุง (Repair) ═══
+// ตรวจสอบว่าห้องมีคำสั่งปิดซ่อมที่ยังดำเนินอยู่หรือไม่
 async function activeClosureForRoom(roomId) {
   const { data } = await apiFetch(`/api/staff/rooms/${roomId}/history?page=1&limit=100`);
   const reopened = new Set(data.filter(item => item.eventType === 'ROOM_REOPENED').map(item => item.relatedEventId));
   return data.find(item => item.eventType === 'ROOM_CLOSED' && !reopened.has(item.id));
 }
 
+
+// โหลดและแสดงรายการห้องที่กำลังปิดซ่อม (executive)
 async function renderRepairRoomsApi() {
   repairRoomList.innerHTML = '<p>เลือกประเภทห้องเพื่อดูเลขห้อง</p>';
   try {
@@ -2715,6 +2943,8 @@ async function loadPublicReviews() {
 }
 loadPublicReviews();
 
+
+// โหลดรีวิวทั้งหมดสำหรับ superadmin ตรวจสอบ (approve/reject)
 async function renderReviewModeration() {
   const target = $('#superadmin-review-list');
   if (!target) return;
@@ -2785,6 +3015,9 @@ setInterval(() => {
 }, 15000);
 
 let activeReceptionCustomerId = null;
+
+// ═══ ส่วนแชท Reception ═══
+// โหลดรายการแชทที่รอตอบสำหรับ reception / superadmin
 async function renderReceptionChatsApi() {
   const selects = [$('#reception-chat-customer'), $('#superadmin-chat-customer')].filter(Boolean);
   const boxes = [$('#rec-chat-box'), $('#superadmin-chat-box')].filter(Boolean);
@@ -2802,6 +3035,8 @@ async function renderReceptionChatsApi() {
   } catch (error) { boxes.forEach(box => { box.innerHTML = `<p>${escapeHtml(error.message)}</p>`; }); }
 }
 
+
+// โหลดข้อความในแชทของลูกค้าเฉพาะรายสำหรับ reception ตอบกลับ
 async function loadReceptionThread() {
   const boxes = [$('#rec-chat-box'), $('#superadmin-chat-box')].filter(Boolean);
   if (!activeReceptionCustomerId) { boxes.forEach(box => { box.innerHTML = '<p>เลือกลูกค้าที่ต้องการสนทนา</p>'; }); return; }
@@ -2863,6 +3098,8 @@ async function renderStaffAccessApi() {
   } catch (error) { staffAccessList.innerHTML = `<tr><td colspan="4">${escapeHtml(error.message)}</td></tr>`; }
 }
 
+
+// เปิด dialog เพิ่มพนักงานใหม่
 $('#add-staff')?.addEventListener('click', () => {
   staffAccountForm.reset();
   delete staffAccountForm.dataset.employeeId;
@@ -2889,6 +3126,8 @@ staffAccessList.addEventListener('click', event => {
   $('#staff-account-dialog').showModal();
 });
 
+
+// ส่งฟอร์มสร้าง/แก้ไขข้อมูลพนักงาน
 staffAccountForm.addEventListener('submit', async event => {
   event.preventDefault(); event.stopImmediatePropagation();
   const form = event.target; const data = new FormData(form); const employeeId = form.dataset.employeeId;
