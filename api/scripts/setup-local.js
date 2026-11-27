@@ -25,16 +25,22 @@ import { fileURLToPath } from "node:url";
 
 const API_ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const REPOSITORY_ROOT = path.resolve(API_ROOT, "..");
-const ENV_PATH = path.join(API_ROOT, ".env");
+const ENV_PATH = path.join(API_ROOT, ".env");  // ถูกแทนด้วยไฟล์แยกในโหมดทดสอบ ดูด้านล่าง
 const DATABASE_DIR = path.join(REPOSITORY_ROOT, "database");
 
 // ชื่อฐานข้อมูลปกติคือ tkc_hotel_dev
 // ตั้ง TKC_DB_NAME ได้เพื่อทดสอบการติดตั้งบนฐานข้อมูลชั่วคราว โดยไม่กระทบฐานข้อมูลที่ใช้งานจริง
 const DB_NAME = process.env.TKC_DB_NAME?.trim() || "tkc_hotel_dev";
-// โหมดทดสอบ: ติดตั้งลงฐานข้อมูลชั่วคราว ไม่อ่านสถานะเดิม ไม่แก้ api/.env และไม่แตะบัญชี MySQL ที่ใช้งานอยู่
+// โหมดทดสอบ: ติดตั้งลงฐานข้อมูลชั่วคราวเพื่อพิสูจน์ว่าเครื่องเปล่าติดตั้งได้
+// รันครบทุกขั้นรวมถึงสร้างบัญชี MySQL และเขียนไฟล์ env แต่ใช้ชื่อแยก
+// จึงไม่แตะฐานข้อมูล tkc_hotel_dev บัญชี tkc_api และไฟล์ api/.env ที่ใช้งานจริง
 const TEST_MODE = DB_NAME !== "tkc_hotel_dev";
 const EXPECTED_TABLE_COUNT = 19;
-const API_DB_USER = "tkc_api";
+
+// โหมดทดสอบใช้บัญชีและไฟล์ env แยก เพื่อให้ทดสอบขั้น CREATE USER และการเขียน .env
+// ได้ครบ โดยไม่แตะบัญชี tkc_api และไฟล์ api/.env ที่ใช้งานจริง
+const API_DB_USER = TEST_MODE ? "tkc_api_setuptest" : "tkc_api";
+const TARGET_ENV_PATH = TEST_MODE ? path.join(API_ROOT, ".env.setuptest") : ENV_PATH;
 
 const DEMO_ACCOUNTS = [
   ["Super Admin", "superadmin@tkc-hotel.local", "TkcAdmin#2026!A7"],
@@ -254,9 +260,10 @@ async function ensureApiDatabaseUser(credentials) {
 }
 
 function ensureEnvFile(credentials, apiUser) {
-  step("ตรวจและสร้างไฟล์ api/.env");
-  if (existsSync(ENV_PATH)) {
-    skip("มี api/.env อยู่แล้ว ไม่เขียนทับ");
+  const label = path.basename(TARGET_ENV_PATH);
+  step(`ตรวจและสร้างไฟล์ api/${label}`);
+  if (existsSync(TARGET_ENV_PATH)) {
+    skip(`มี api/${label} อยู่แล้ว ไม่เขียนทับ`);
     return;
   }
   const content = [
@@ -272,8 +279,8 @@ function ensureEnvFile(credentials, apiUser) {
     "DB_CONNECTION_LIMIT=10",
     ""
   ].join("\n");
-  writeFileSync(ENV_PATH, content, { mode: 0o600 });
-  ok("สร้าง api/.env แล้ว พร้อม AUTH_SECRET แบบสุ่ม (ไฟล์นี้ไม่ขึ้น Git)");
+  writeFileSync(TARGET_ENV_PATH, content, { mode: 0o600 });
+  ok(`สร้าง api/${label} แล้ว พร้อม AUTH_SECRET แบบสุ่ม (ไฟล์นี้ไม่ขึ้น Git)`);
 }
 
 async function verifyApiConnection(apiUser, credentials) {
@@ -302,6 +309,16 @@ function printSummary() {
   console.log(`  ${"ลูกค้า".padEnd(14)} สมัครสมาชิกใหม่เองได้จากหน้าเว็บ`);
   console.log("-".repeat(68));
   console.log("\nบัญชีชุดนี้สำหรับเครื่อง local และการสาธิตเท่านั้น\n");
+
+  if (TEST_MODE) {
+    console.log("=".repeat(68));
+    console.log("นี่คือการทดสอบ ไม่ใช่การติดตั้งใช้งานจริง เก็บกวาดด้วยคำสั่งเหล่านี้");
+    console.log("=".repeat(68));
+    console.log(`\n  ใน MySQL:  DROP DATABASE \`${DB_NAME}\`;`);
+    console.log(`             DROP USER '${API_DB_USER}'@'${process.env.DB_HOST || "127.0.0.1"}';`);
+    console.log(`\n  ใน Terminal: rm api/${path.basename(TARGET_ENV_PATH)}`);
+    console.log("\n  ไฟล์ api/.env และฐานข้อมูล tkc_hotel_dev ที่ใช้งานจริงไม่ถูกแตะ\n");
+  }
 }
 
 async function checkAlreadyReady(existingEnv) {
@@ -401,9 +418,9 @@ async function main() {
   let apiUser;
 
   if (TEST_MODE) {
-    apiUser = { user: credentials.user, password: credentials.password };
-    step("ไฟล์ api/.env");
-    skip("โหมดทดสอบ ไม่สร้างและไม่แก้ api/.env");
+    // ทดสอบครบทั้งขั้นสร้างบัญชีและขั้นเขียนไฟล์ env โดยใช้ชื่อแยกจากของจริง
+    apiUser = await ensureApiDatabaseUser(credentials);
+    ensureEnvFile(credentials, apiUser);
   } else if (envExists) {
     apiUser = {
       user: existingEnv.DB_USER || credentials.user,
