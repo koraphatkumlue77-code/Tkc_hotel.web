@@ -102,6 +102,14 @@ export function createApp({ checkDatabase, publicRoot, pool, authConfig, storage
       });
     };
 
+    // ไฟล์รูปภาพ/โลโก้ในโฟลเดอร์ assets/
+    app.use("/assets", express.static(path.join(publicRoot, "assets"), {
+      dotfiles: "deny",
+      index: false,
+      fallthrough: false,
+      maxAge: "1h"
+    }));
+
     app.get("/", sendPublicFile("index.html"));
     app.get("/style.css", sendPublicFile("style.css"));
     app.get("/script.js", sendPublicFile("script.js"));

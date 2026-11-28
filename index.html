@@ -18,6 +18,8 @@
   <meta name="theme-color" content="#082344">
   <meta name="description" content="TKC Never Wekes Hotel — เลือกห้องพักและวางแผนวันพักผ่อนของคุณ">
   <title>TKC | Never Wekes Hotel</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -26,6 +28,15 @@
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
   <script src="i18n.js" defer></script>  <!-- สลับภาษา TH/EN (ปุ่ม #language ที่หัวเว็บ) -->
+
+  <!-- เริ่มที่บนสุดของหน้าเสมอเมื่อโหลดหรือกดรีเฟรช (ไม่จำตำแหน่ง scroll เดิม) -->
+  <script>
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    // ตัด #hash ออก เพื่อไม่ให้ browser กระโดดไปที่ section เดิมหลังรีเฟรช
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    addEventListener('DOMContentLoaded', () => scrollTo(0, 0));
+    addEventListener('load', () => scrollTo(0, 0));
+  </script>
 </head>
 <body>
   <!-- คลังไอคอน SVG: ประกาศครั้งเดียวและอ้างอิงด้วย ID ในส่วนต่าง ๆ ของหน้า -->
@@ -48,7 +59,7 @@
         <span class="hamburger">☰</span>
       </button>
       <a class="brand" href="#home" aria-label="TKC หน้าหลัก">
-        <svg><use href="#palm"/></svg>
+        <img src="assets/logo.png" alt="" class="brand-mark">
         <span><strong>TKC</strong><small>NEVER WEKES HOTEL</small></span>
       </a>
       <nav id="main-nav" aria-label="เมนูหลัก">
@@ -166,7 +177,7 @@
 
         <div class="facility-grid">
           <article class="facility-card theme-green">
-            <div class="facility-hero-icon">🏋️‍♂️</div>
+            <div class="facility-hero-icon"><img src="assets/facilities/fitness.jpg" alt="ฟิตเนส" loading="lazy"></div>
             <div class="facility-content">
               <small class="facility-tag">FITNESS CENTER</small>
               <h3>ฟิตเนส</h3>
@@ -177,7 +188,7 @@
           </article>
 
           <article class="facility-card theme-orange">
-            <div class="facility-hero-icon">🧖‍♀️</div>
+            <div class="facility-hero-icon"><img src="assets/facilities/sauna.jpg" alt="ซาวน่า" loading="lazy"></div>
             <div class="facility-content">
               <small class="facility-tag">SUANA</small>
               <h3>ซาวน่า</h3>
@@ -188,7 +199,7 @@
           </article>
 
           <article class="facility-card theme-purple">
-            <div class="facility-hero-icon">🌅</div>
+            <div class="facility-hero-icon"><img src="assets/facilities/sunset.jpg" alt="ชมพระอาทิตย์ตก" loading="lazy"></div>
             <div class="facility-content">
               <small class="facility-tag">WATCH THE SUNSET</small>
               <h3>ชมพระอาทิตย์ตก</h3>
@@ -199,7 +210,7 @@
           </article>
 
           <article class="facility-card theme-cyan">
-            <div class="facility-hero-icon">🏪</div>
+            <div class="facility-hero-icon"><img src="assets/facilities/night-market.jpg" alt="ตลาดกลางคืน" loading="lazy"></div>
             <div class="facility-content">
               <small class="facility-tag">NIGHT MARKET</small>
               <h3>ตลาดกลางคืน</h3>
@@ -255,7 +266,7 @@
     <aside class="staff-sidebar">
       <div class="staff-top-bar">
         <div class="staff-brand">
-          <svg><use href="#palm"/></svg>
+          <img src="assets/logo.png" alt="" class="brand-mark">
           <div>
             <strong>TKC</strong>
             <small>NEVER WEKES HOTEL</small>
