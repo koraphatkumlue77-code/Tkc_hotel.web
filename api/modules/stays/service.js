@@ -17,10 +17,11 @@ export class StaysService {
     this.repository = repository;
   }
 
-  listAvailableRooms(bookingIdValue, bookingRoomIdValue) {
+  listAvailableRooms(bookingIdValue, bookingRoomIdValue, principal) {
     return this.repository.listAvailableRooms(
       routeId(bookingIdValue, "bookingId"),
-      routeId(bookingRoomIdValue, "bookingRoomId")
+      routeId(bookingRoomIdValue, "bookingRoomId"),
+      principal
     );
   }
 

@@ -7,9 +7,9 @@ export class StaysRepository {  // คลาสจัดการการเข
     this.pool = pool;  // เก็บ pool ไว้ใช้ยิง query
   }  // จบ constructor
 
-  async listAvailableRooms(bookingId, bookingRoomId) {  // หาห้องจริงที่ว่างสำหรับจัดให้ห้องที่จองไว้
+  async listAvailableRooms(bookingId, bookingRoomId, principal) {  // หาห้องจริงที่ว่างสำหรับจัดให้ห้องที่จองไว้
     const [bookingRows] = await this.pool.execute(`  -- อ่านการจองและห้องที่จอง
-      SELECT b.status, DATE_FORMAT(b.check_in_date, '%Y-%m-%d') AS checkIn,  -- สถานะ และวันเช็คอิน
+      SELECT b.status, b.channel, DATE_FORMAT(b.check_in_date, '%Y-%m-%d') AS checkIn,  -- สถานะ ช่องทาง และวันเช็คอิน
              DATE_FORMAT(b.check_out_date, '%Y-%m-%d') AS checkOut,  -- วันเช็คเอาต์
              br.room_type_id AS roomTypeId, br.guest_count AS guestCount  -- ประเภทห้อง และจำนวนแขก
       FROM Booking b  -- จากตาราง Booking
@@ -21,6 +21,7 @@ export class StaysRepository {  // คลาสจัดการการเข
     if (!["CONFIRMED", "LATE_ARRIVAL"].includes(bookingRoom.status)) {  // จัดห้องได้เฉพาะการจองที่ยืนยันแล้วหรือแจ้งมาสาย
       throw new ApiError(409, "BOOKING_TRANSITION_INVALID", "Booking cannot be assigned in its current state");  // ไม่งั้นตอบ 409
     }  // จบเงื่อนไข
+    if (principal) ensureAssignmentRole(bookingRoom, principal);  // ใช้กฎสิทธิ์เดียวกับตอนจัดห้องจริง (หน้าเว็บจะได้รู้ตั้งแต่ตอนโหลดห้องว่าง)
 
     const [rooms] = await this.pool.execute(`  -- หาห้องที่ว่างจริง
       SELECT r.room_id AS id, r.room_code AS code, r.room_type_id AS roomTypeId,  -- รหัส เลขห้อง ประเภท
@@ -443,9 +444,10 @@ async function queueCleaning(connection, roomId, bookingRoomId, employeeId, reas
 }  // จบ queueCleaning
 
 function ensureAssignmentRole(booking, principal) {  // ตรวจสิทธิ์จัดห้อง
-  if (booking.channel === "ONLINE" && principal.role !== "superadmin"  // ถ้าจองออนไลน์ และไม่ใช่ superadmin
-      && (principal.role !== "reception" || bangkokDate(new Date()) !== booking.checkIn)) {  // และ (ไม่ใช่ reception หรือไม่ใช่วันเช็คอิน)
-    throw new ApiError(403, "ROLE_FORBIDDEN", "Reception can assign an online booking only on its check-in date");  // ตอบ 403
+  if (booking.channel !== "ONLINE" || principal.role === "superadmin") return;  // จองหน้าเคาน์เตอร์ หรือ superadmin จัดห้องได้เสมอ
+  const today = bangkokDate(new Date());  // วันนี้ตามเวลาไทย
+  if (principal.role !== "reception" || today < booking.checkIn || today >= booking.checkOut) {  // ต้องเป็น reception และวันนี้อยู่ในช่วงเข้าพัก (ครอบคลุมแขกมาสาย)
+    throw new ApiError(403, "ROLE_FORBIDDEN", "Reception can assign an online booking only during its stay dates");  // ตอบ 403
   }  // จบเงื่อนไข
 }  // จบ ensureAssignmentRole
 
