@@ -1741,6 +1741,10 @@ dialog.custom-booking-modal, dialog.custom-login-modal {
 
 .room-gallery-trigger[hidden] { display: none; }
 
+.room-gallery-trigger:disabled { cursor: default; }
+
+#gallery-trigger-label[hidden] { display: none; }
+
 .room-gallery-trigger:focus-visible {
   outline: 3px solid #2a1a8f;
   outline-offset: 2px;

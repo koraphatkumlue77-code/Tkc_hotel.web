@@ -876,8 +876,12 @@ function renderBookingRooms() {
   $('#modal-room-name').textContent = room.name;
   $('#modal-room-img').src = room.image;
   $('#modal-room-img').alt = room.name;
-  // ซ่อนปุ่มเปิดแกลเลอรีถ้าห้องนั้นมีรูปไม่ถึง 2 รูป (ข้อความบนป้ายเป็นค่าคงที่ใน index.html เพื่อให้ i18n แปลได้)
-  $('#modal-room-gallery-trigger').hidden = (room.images?.length ?? 0) < 2;
+  // ห้องที่มีรูปไม่ถึง 2 รูป (เช่นประเภทห้องที่เพิ่มใหม่และยังไม่มีชุดรูป) ปิดการกดและซ่อนเฉพาะป้าย
+  // ต้องไม่ซ่อนทั้งปุ่ม เพราะรูปย่ออยู่ข้างในปุ่ม ซ่อนแล้วกล่องจะไม่มีรูปเลย
+  // ข้อความบนป้ายเป็นค่าคงที่ใน index.html เพื่อให้ i18n แปลได้
+  const hasRoomGallery = (room.images?.length ?? 0) >= 2;
+  $('#modal-room-gallery-trigger').disabled = !hasRoomGallery;
+  $('#gallery-trigger-label').hidden = !hasRoomGallery;
   $('#modal-room-subtext').textContent = `${room.size} ตร.ม. · ${guestRange(room)}`;
   $('#modal-room-price').textContent = money(room.price);
   updateBookingTotal();
