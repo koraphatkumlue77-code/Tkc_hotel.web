@@ -2575,6 +2575,7 @@ function setSettlementPaymentVisible(visible) {
 // แสดงตัวเลือกห้องพักสำหรับ check-in (เลือกห้องจริงให้ลูกค้า)
 async function renderSettlementRoomChoices(booking, action) {
   const container = $('#reception-settlement-room-choices');
+  delete container.dataset.availabilityError;
   if (action !== 'CHECK_IN') return;
   const roomsToChoose = booking.rooms.filter(room => !room.id || room.status !== 'AVAILABLE');
   if (!roomsToChoose.length) return;
@@ -2595,6 +2596,7 @@ async function renderSettlementRoomChoices(booking, action) {
       available = response.data;
     } catch (error) {
       availabilityError = error.message;
+      container.dataset.availabilityError = error.message;
     }
 
     const label = document.createElement('label');
@@ -2653,7 +2655,8 @@ $('#reception-payment-form')?.addEventListener('submit', async event => {
   const selectedRooms = Array.from($('#reception-settlement-room-choices')
     .querySelectorAll('select[data-booking-room-id]'));
   if (action === 'CHECK_IN' && selectedRooms.some(select => !select.value)) {
-    result.textContent = 'กรุณาเลือกห้องว่างให้ครบทุกห้องก่อน Check-in';
+    result.textContent = $('#reception-settlement-room-choices').dataset.availabilityError
+      || 'กรุณาเลือกห้องว่างให้ครบทุกห้องก่อน Check-in';
     return;
   }
   const selectedRoomIds = selectedRooms.map(select => select.value);

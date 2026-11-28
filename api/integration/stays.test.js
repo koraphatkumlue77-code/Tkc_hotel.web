@@ -27,11 +27,13 @@ test("assignment enforces roles, type, and overlapping stays before Check-in", a
     const online = await fixture.booking({ channel: "ONLINE" });
     const [roomOne, roomTwo] = await fixture.rooms(online.roomTypeId, 2);
 
-    const denied = await fixture.post(reception, `/api/staff/bookings/${online.id}/assignments`, {
-      bookingRoomId: online.bookingRoomId,
+    const future = await fixture.booking({ channel: "ONLINE", checkIn: addDays(bangkokDate(), 3) });
+    const denied = await fixture.post(reception, `/api/staff/bookings/${future.id}/assignments`, {
+      bookingRoomId: future.bookingRoomId,
       roomId: roomOne.id
     });
     assert.equal(denied.response.status, 403);
+    assert.equal(denied.body.code, "ROLE_FORBIDDEN");
 
     const assigned = await fixture.post(superadmin, `/api/staff/bookings/${online.id}/assignments`, {
       bookingRoomId: online.bookingRoomId,
@@ -71,6 +73,42 @@ test("assignment enforces roles, type, and overlapping stays before Check-in", a
     );
     assert.equal(history.length, 2);
     assert.equal(new Date(history[0].startsAt).valueOf(), new Date(history[0].endsAt).valueOf());
+  } finally {
+    await fixture.close();
+  }
+});
+
+test("Reception can assign and Check-in an online booking throughout its stay dates", async () => {  // TC-28.1 [หน้า: ต้อนรับ: Check-in] จองออนไลน์หลายห้อง ต้อนรับจัดห้องและเช็คอินได้ทั้งช่วงเข้าพัก
+  const fixture = await createFixture();
+  try {
+    const reception = await fixture.employee("stay.online.reception@example.test", "RECEPTION");
+
+    const arriving = await fixture.booking({ channel: "ONLINE", rooms: 2 });
+    const arrivingRooms = await fixture.rooms(arriving.roomTypeId, 2);
+    for (const [index, bookingRoomId] of arriving.bookingRoomIds.entries()) {
+      const assigned = await fixture.post(reception, `/api/staff/bookings/${arriving.id}/assignments`, {
+        bookingRoomId, roomId: arrivingRooms[index].id
+      });
+      assert.equal(assigned.response.status, 201);
+    }
+    const checkedIn = await fixture.post(reception, `/api/staff/bookings/${arriving.id}/check-in`, {});
+    assert.equal(checkedIn.response.status, 200);
+    assert.equal(checkedIn.body.data.status, "CHECKED_IN");
+
+    const late = await fixture.booking({
+      channel: "ONLINE", status: "LATE_ARRIVAL", rooms: 2,
+      checkIn: addDays(bangkokDate(), -1), nights: 3
+    });
+    const lateRooms = await fixture.rooms(late.roomTypeId, 2);
+    for (const [index, bookingRoomId] of late.bookingRoomIds.entries()) {
+      const assigned = await fixture.post(reception, `/api/staff/bookings/${late.id}/assignments`, {
+        bookingRoomId, roomId: lateRooms[index].id
+      });
+      assert.equal(assigned.response.status, 201);
+    }
+    const lateCheckedIn = await fixture.post(reception, `/api/staff/bookings/${late.id}/check-in`, {});
+    assert.equal(lateCheckedIn.response.status, 200);
+    assert.equal(lateCheckedIn.body.data.status, "CHECKED_IN");
   } finally {
     await fixture.close();
   }
@@ -252,7 +290,7 @@ async function createFixture() {
         employeeId: Number(result.insertId)
       };
     },
-    async booking({ channel, status = "CONFIRMED", rooms = 1, total = "1000.00" }) {
+    async booking({ channel, status = "CONFIRMED", rooms = 1, total = "1000.00", checkIn = null, nights = 1 }) {
       customerSequence += 1;
       const [customer] = await pool.execute(`
         INSERT INTO Customer
@@ -260,8 +298,8 @@ async function createFixture() {
         VALUES ('Stay Guest', ?, '0811111111', 'ID_CARD', ?, 'WALK_IN', TRUE)
       `, [`stay.guest.${customerSequence}@example.test`, `STAY-${customerSequence}`]);
       const [[roomType]] = await pool.execute("SELECT room_type_id AS id FROM RoomType ORDER BY room_type_id LIMIT 1");
-      const today = bangkokDate();
-      const checkout = addDays(today, 1);
+      const today = checkIn ?? bangkokDate();
+      const checkout = addDays(today, nights);
       const [booking] = await pool.execute(`
         INSERT INTO Booking
           (booking_code, customer_id, status, status_changed_at, channel,
