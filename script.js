@@ -452,11 +452,41 @@ $('#btn-back-to-home')?.addEventListener('click', handleBackToHome);
 $('#btn-back-to-home-mobile')?.addEventListener('click', handleBackToHome);
 
 /* ==================== ระบบห้องพักและการค้นหา ==================== */
+// รูปห้องละ 5 รูป เรียงตามลำดับ 1 เตียง, 2 ห้องกว้าง, 3 ห้องน้ำ, 4 วิว/ระเบียง, 5 โต๊ะ/ทางเข้า
+// image = รูปแรกของชุด ใช้บนการ์ดห้องและรูปย่อในหน้าต่างจอง ส่วน images ใช้ในแกลเลอรี
 const roomPresentationById = {
-  1: { size: '18–25', bed: 'เตียงควีนไซส์', image: 'assets/rooms/standard-1.jpg' },
-  2: { size: '30–40', bed: 'เตียงคิงไซส์', image: 'assets/rooms/deluxe-1.jpg' },
-  3: { size: '25–30', bed: 'เตียงคิงไซส์', image: 'assets/rooms/superior-1.jpg' },
-  4: { size: '35–50', bed: 'เตียงคู่สำหรับครอบครัว', minGuests: 3, image: 'assets/rooms/family-1.jpg' }
+  1: {
+    size: '18–25', bed: 'เตียงควีนไซส์',
+    image: 'assets/rooms/standard-1.jpg',
+    images: [
+      'assets/rooms/standard-1.jpg', 'assets/rooms/standard-2.jpg', 'assets/rooms/standard-3.jpg',
+      'assets/rooms/standard-4.jpg', 'assets/rooms/standard-5.jpg'
+    ]
+  },
+  2: {
+    size: '30–40', bed: 'เตียงคิงไซส์',
+    image: 'assets/rooms/deluxe-1.jpg',
+    images: [
+      'assets/rooms/deluxe-1.jpg', 'assets/rooms/deluxe-2.jpg', 'assets/rooms/deluxe-3.jpg',
+      'assets/rooms/deluxe-4.jpg', 'assets/rooms/deluxe-5.jpg'
+    ]
+  },
+  3: {
+    size: '25–30', bed: 'เตียงคิงไซส์',
+    image: 'assets/rooms/superior-1.jpg',
+    images: [
+      'assets/rooms/superior-1.jpg', 'assets/rooms/superior-2.jpg', 'assets/rooms/superior-3.jpg',
+      'assets/rooms/superior-4.jpg', 'assets/rooms/superior-5.jpg'
+    ]
+  },
+  4: {
+    size: '35–50', bed: 'เตียงคู่สำหรับครอบครัว', minGuests: 3,
+    image: 'assets/rooms/family-1.jpg',
+    images: [
+      'assets/rooms/family-1.jpg', 'assets/rooms/family-2.jpg', 'assets/rooms/family-3.jpg',
+      'assets/rooms/family-4.jpg', 'assets/rooms/family-5.jpg'
+    ]
+  }
 };
 let rooms = [];
 
@@ -545,7 +575,8 @@ async function loadRoomCatalog() {
       ...(roomPresentationById[record.id] || {
         size: 'ไม่ระบุ',
         bed: 'เตียงมาตรฐาน',
-        image: 'assets/rooms/standard-1.jpg'
+        image: 'assets/rooms/standard-1.jpg',
+        images: []
       })
     }));
     renderCatalogConsumers();
