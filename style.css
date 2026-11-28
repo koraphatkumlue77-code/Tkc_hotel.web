@@ -1725,6 +1725,130 @@ dialog.custom-booking-modal, dialog.custom-login-modal {
 }
 
 .room-preview-img { width: 96px; height: 70px; border-radius: 10px; object-fit: cover; }
+
+/* ───── ปุ่มเปิดแกลเลอรีรูปห้อง (ครอบรูปย่อเดิม ไม่เพิ่มความสูงของฟอร์ม) ───── */
+.room-gallery-trigger {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 10px;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.room-gallery-trigger[hidden] { display: none; }
+
+.room-gallery-trigger:focus-visible {
+  outline: 3px solid #2a1a8f;
+  outline-offset: 2px;
+}
+
+#gallery-trigger-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 3px 4px;
+  border-radius: 0 0 10px 10px;
+  background: rgba(8, 35, 68, 0.78);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ───── หน้าต่างแกลเลอรีเต็มจอ ───── */
+.room-gallery-dialog {
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: none;
+  background: #061b35;
+  display: none;
+  place-items: center;
+  overflow: hidden;
+}
+
+.room-gallery-dialog[open] { display: grid; }
+
+.room-gallery-dialog::backdrop { background: rgba(3, 12, 26, 0.92); }
+
+.gallery-image {
+  max-width: 92vw;
+  max-height: 76vh;
+  object-fit: contain;
+  border-radius: 14px;
+  grid-area: 1 / 1;
+}
+
+.gallery-nav,
+.gallery-close {
+  position: absolute;
+  min-width: 48px;
+  min-height: 48px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: white;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.gallery-nav:hover,
+.gallery-close:hover { background: rgba(255, 255, 255, 0.3); }
+
+.gallery-nav:focus-visible,
+.gallery-close:focus-visible {
+  outline: 3px solid #ffc24a;
+  outline-offset: 2px;
+}
+
+.gallery-prev { left: max(2vw, 12px); top: 50%; transform: translateY(-50%); }
+.gallery-next { right: max(2vw, 12px); top: 50%; transform: translateY(-50%); }
+.gallery-close { top: 16px; right: 16px; font-size: 22px; }
+
+.gallery-counter {
+  position: absolute;
+  bottom: 56px;
+  margin: 0;
+  color: #d7e3f5;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+
+.gallery-dots {
+  position: absolute;
+  bottom: 24px;
+  display: flex;
+  gap: 10px;
+}
+
+.gallery-dots button {
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+}
+
+.gallery-dots button.is-active { background: #ffc24a; }
+
+.gallery-dots button:focus-visible {
+  outline: 2px solid #ffc24a;
+  outline-offset: 3px;
+}
 .modal-dates-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .date-field input {
   width: 100%;

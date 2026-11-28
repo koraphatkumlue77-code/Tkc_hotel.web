@@ -756,7 +756,10 @@
 
     <form id="booking-form" class="modal-booking-body">
       <div class="room-preview-box">
-        <img id="modal-room-img" src="" alt="Room preview" class="room-preview-img">
+        <button type="button" id="modal-room-gallery-trigger" class="room-gallery-trigger">
+          <img id="modal-room-img" src="" alt="Room preview" class="room-preview-img">
+          <span id="gallery-trigger-label">ดูรูปห้อง 5 รูป</span>
+        </button>
         <div class="room-preview-details">
           <h3 id="modal-room-name" class="serif-title">Standard Room</h3>
           <p id="modal-room-subtext" class="subtext">ห้อง Std001 18 - 25ตร.ม. 1-2 คน</p>
@@ -1159,5 +1162,15 @@
   </dialog>
 
   <div id="toast" class="toast" role="status" hidden></div>
+  <!-- ==================== แกลเลอรีรูปห้อง: เปิดทับหน้าต่างจอง ==================== -->
+  <dialog id="room-gallery-dialog" class="room-gallery-dialog" aria-label="รูปห้องพัก">
+    <button type="button" id="gallery-close" class="gallery-close" aria-label="ปิดแกลเลอรี">&#10005;</button>
+    <button type="button" id="gallery-prev" class="gallery-nav gallery-prev" aria-label="รูปก่อนหน้า">&#8249;</button>
+    <img id="gallery-image" class="gallery-image" src="" alt="">
+    <button type="button" id="gallery-next" class="gallery-nav gallery-next" aria-label="รูปถัดไป">&#8250;</button>
+    <p id="gallery-counter" class="gallery-counter"></p>
+    <div id="gallery-dots" class="gallery-dots"></div>
+  </dialog>
+
 </body>
 </html>
