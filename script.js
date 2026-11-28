@@ -876,10 +876,73 @@ function renderBookingRooms() {
   $('#modal-room-name').textContent = room.name;
   $('#modal-room-img').src = room.image;
   $('#modal-room-img').alt = room.name;
+  // ซ่อนปุ่มเปิดแกลเลอรีถ้าห้องนั้นมีรูปไม่ถึง 2 รูป (ข้อความบนป้ายเป็นค่าคงที่ใน index.html เพื่อให้ i18n แปลได้)
+  $('#modal-room-gallery-trigger').hidden = (room.images?.length ?? 0) < 2;
   $('#modal-room-subtext').textContent = `${room.size} ตร.ม. · ${guestRange(room)}`;
   $('#modal-room-price').textContent = money(room.price);
   updateBookingTotal();
 }
+
+/* ==================== แกลเลอรีรูปห้องในหน้าต่างจอง ==================== */
+// ให้ลูกค้าที่เลือกห้องแล้วดูรูปห้องหลายมุมเต็มจอก่อนยืนยันการจอง
+let galleryImages = [];
+let galleryIndex = 0;
+let gallerySwipeStartX = null;
+
+// เลื่อนไปรูปลำดับที่ index โดยวนรอบเสมอ รับค่าติดลบหรือเกินจำนวนรูปได้
+function showGallerySlide(index) {
+  if (!galleryImages.length) return;
+  const total = galleryImages.length;
+  galleryIndex = ((index % total) + total) % total;
+  $('#gallery-image').src = galleryImages[galleryIndex];
+  $('#gallery-counter').textContent = `${galleryIndex + 1} / ${total}`;
+  $('#gallery-dots').querySelectorAll('button').forEach((dot, position) => {
+    dot.classList.toggle('is-active', position === galleryIndex);
+  });
+}
+
+// เปิดแกลเลอรีของห้องที่ส่งเข้ามา สร้างจุดบอกตำแหน่งตามจำนวนรูปจริง
+function openRoomGallery(room) {
+  galleryImages = room.images || [];
+  if (galleryImages.length < 2) return;
+  $('#gallery-image').alt = room.name;
+  $('#gallery-dots').innerHTML = galleryImages
+    .map((_, position) => `<button type="button" data-gallery-dot="${position}" aria-label="${position + 1}"></button>`)
+    .join('');
+  showGallerySlide(0);
+  $('#room-gallery-dialog').showModal();
+}
+
+$('#modal-room-gallery-trigger')?.addEventListener('click', () => {
+  if (bookingRooms.length) openRoomGallery(bookingRooms[0].room);
+});
+
+$('#gallery-prev')?.addEventListener('click', () => showGallerySlide(galleryIndex - 1));
+$('#gallery-next')?.addEventListener('click', () => showGallerySlide(galleryIndex + 1));
+$('#gallery-close')?.addEventListener('click', () => $('#room-gallery-dialog').close());
+
+$('#gallery-dots')?.addEventListener('click', event => {
+  const dot = event.target.closest('[data-gallery-dot]');
+  if (dot) showGallerySlide(Number(dot.dataset.galleryDot));
+});
+
+// Esc ปล่อยให้เป็นพฤติกรรมมาตรฐานของ <dialog> คือปิดเฉพาะตัวบนสุด หน้าต่างจองจึงยังเปิดอยู่
+$('#room-gallery-dialog')?.addEventListener('keydown', event => {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  showGallerySlide(galleryIndex + (event.key === 'ArrowRight' ? 1 : -1));
+});
+
+$('#gallery-image')?.addEventListener('touchstart', event => {
+  gallerySwipeStartX = event.changedTouches[0].clientX;
+}, { passive: true });
+
+$('#gallery-image')?.addEventListener('touchend', event => {
+  if (gallerySwipeStartX === null) return;
+  const distance = event.changedTouches[0].clientX - gallerySwipeStartX;
+  gallerySwipeStartX = null;
+  if (Math.abs(distance) > 40) showGallerySlide(galleryIndex + (distance < 0 ? 1 : -1));
+}, { passive: true });
 
 selectedRooms.addEventListener('change', event => {
   const { roomType, roomGuests } = event.target.dataset;

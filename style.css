@@ -1783,7 +1783,10 @@ dialog.custom-booking-modal, dialog.custom-login-modal {
 .room-gallery-dialog::backdrop { background: rgba(3, 12, 26, 0.92); }
 
 .gallery-image {
-  max-width: 92vw;
+  /* ไฟล์รูปกว้าง 355px ถ้าปล่อยตามขนาดจริงจะเล็กมากบนจอคอม จึงขยายขึ้นแต่จำกัดไม่เกิน 760px
+     เพื่อไม่ให้เบลอเกินรับได้ (ราว 2 เท่าของต้นฉบับ) */
+  width: min(92vw, 760px);
+  height: auto;
   max-height: 76vh;
   object-fit: contain;
   border-radius: 14px;
