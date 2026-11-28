@@ -453,10 +453,10 @@ $('#btn-back-to-home-mobile')?.addEventListener('click', handleBackToHome);
 
 /* ==================== ระบบห้องพักและการค้นหา ==================== */
 const roomPresentationById = {
-  1: { size: '18–25', bed: 'เตียงควีนไซส์', image: 'photo-1611892440504-42a792e24d32' },
-  2: { size: '30–40', bed: 'เตียงคิงไซส์', image: 'photo-1590490360182-c33d57733427' },
-  3: { size: '25–30', bed: 'เตียงคิงไซส์', image: 'photo-1566665797739-1674de7a421a' },
-  4: { size: '35–50', bed: 'เตียงคู่สำหรับครอบครัว', minGuests: 3, image: 'photo-1566073771259-6a8506099945' }
+  1: { size: '18–25', bed: 'เตียงควีนไซส์', image: 'assets/rooms/standard-1.jpg' },
+  2: { size: '30–40', bed: 'เตียงคิงไซส์', image: 'assets/rooms/deluxe-1.jpg' },
+  3: { size: '25–30', bed: 'เตียงคิงไซส์', image: 'assets/rooms/superior-1.jpg' },
+  4: { size: '35–50', bed: 'เตียงคู่สำหรับครอบครัว', minGuests: 3, image: 'assets/rooms/family-1.jpg' }
 };
 let rooms = [];
 
@@ -504,7 +504,7 @@ function renderRooms(list) {
   if (roomGrid) {
     roomGrid.innerHTML = list.map(room => `
       <article class="room-card">
-        <img class="room-photo" src="https://images.unsplash.com/${room.image}?auto=format&fit=crop&w=900&q=85" alt="${escapeHtml(room.name)}" loading="lazy">
+        <img class="room-photo" src="${room.image}" alt="${escapeHtml(room.name)}" loading="lazy">
         <div class="room-info">
           <h3>${escapeHtml(room.name)}</h3>
           <p class="price"><strong>${money(room.price)}</strong> บาท <small>/ คืน</small></p>
@@ -545,7 +545,7 @@ async function loadRoomCatalog() {
       ...(roomPresentationById[record.id] || {
         size: 'ไม่ระบุ',
         bed: 'เตียงมาตรฐาน',
-        image: 'photo-1611892440504-42a792e24d32'
+        image: 'assets/rooms/standard-1.jpg'
       })
     }));
     renderCatalogConsumers();
@@ -843,7 +843,7 @@ function renderBookingRooms() {
   }).join('');
   const { room } = bookingRooms[0];
   $('#modal-room-name').textContent = room.name;
-  $('#modal-room-img').src = `https://images.unsplash.com/${room.image}?auto=format&fit=crop&w=400&q=80`;
+  $('#modal-room-img').src = room.image;
   $('#modal-room-img').alt = room.name;
   $('#modal-room-subtext').textContent = `${room.size} ตร.ม. · ${guestRange(room)}`;
   $('#modal-room-price').textContent = money(room.price);
