@@ -17,7 +17,7 @@ export function createStaysModule({ pool, authenticate }) {
 
   router.get("/staff/bookings/:bookingId/available-rooms", authenticate,
     requireRoles("reception", "superadmin"), asyncHandler(async (request, response) => {
-      const data = await service.listAvailableRooms(request.params.bookingId, request.query.bookingRoomId);
+      const data = await service.listAvailableRooms(request.params.bookingId, request.query.bookingRoomId, request.principal);
       response.json({ data });
     }));
   router.post("/staff/bookings/:bookingId/assignments", authenticate,
