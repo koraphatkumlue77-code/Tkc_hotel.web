@@ -44,6 +44,26 @@ test("authorized staff create/update promotions while Reception is denied", asyn
   } finally { await fixture.close(); }
 });
 
+test("promotions keep the validity period they were given", async () => {  // TC-42 [หน้า: ฝ่ายบริหาร: โปรโมชัน] โปรโมชันที่กำหนดวันเริ่ม-วันสิ้นสุดต้องบันทึกได้ ไม่ใช่ 500
+  const fixture = await createFixture();
+  try {
+    const management = await fixture.employee("promo.period@example.test", "MANAGEMENT");
+    const input = {
+      code: "newyear27", name: "New year", discountPercent: "15.00", priority: 1,
+      validFrom: "2026-12-01T00:00:00+07:00", validUntil: "2026-12-31T23:59:00+07:00", active: true
+    };
+    const created = await fixture.post(management, "/api/staff/promotions", input);
+    assert.equal(created.response.status, 201);
+    assert.notEqual(created.body.data.validFrom, null);
+    assert.notEqual(created.body.data.validUntil, null);
+    const updated = await fixture.patch(management, `/api/staff/promotions/${created.body.data.id}`, {
+      ...input, validUntil: "2027-01-15T23:59:00+07:00"
+    });
+    assert.equal(updated.response.status, 200);
+    assert.notEqual(updated.body.data.validUntil, null);
+  } finally { await fixture.close(); }
+});
+
 test("visible attractions are public and staff updates preserve Service identity", async () => {  // TC-41 [หน้า: ลูกค้า: สถานที่ท่องเที่ยว] สถานที่ท่องเที่ยวแสดงสาธารณะ แก้ไขแล้ว Service เดิมไม่เปลี่ยน
   const fixture = await createFixture();
   try {

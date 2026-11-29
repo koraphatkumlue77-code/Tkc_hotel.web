@@ -81,7 +81,7 @@ function integer(value, field, minimum, maximum) {
 function timestamp(value, field) {
   if (value === null || value === undefined || value === "") return null;
   if (typeof value !== "string" || Number.isNaN(Date.parse(value))) invalid(field);
-  return new Date(value).toISOString();
+  return new Date(value);  // ส่ง Date ให้ไดรเวอร์แปลงเอง (toISOString จะได้รูปแบบ ...Z ที่คอลัมน์ timestamp ของ MySQL รับไม่ได้)
 }
 
 function optionalString(value, field, max) {
