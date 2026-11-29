@@ -14,8 +14,10 @@ test("promotion and attraction contracts normalize safe catalog input", () => {
     code: " save15 ", name: " Summer save ", discountPercent: "15.00",
     priority: 5, validFrom: "2037-01-01T00:00:00Z", validUntil: null, active: true
   }), {
+    // validFrom เป็น Date ไม่ใช่สตริง เพราะต้องส่งให้ไดรเวอร์ MySQL แปลงเอง
+    // (สตริงแบบ ...Z ทำให้คอลัมน์ timestamp ปฏิเสธและ API ตอบ 500)
     code: "SAVE15", name: "Summer save", discountPercent: "15.00",
-    priority: 5, validFrom: "2037-01-01T00:00:00.000Z", validUntil: null, active: true
+    priority: 5, validFrom: new Date("2037-01-01T00:00:00Z"), validUntil: null, active: true
   });
   assert.deepEqual(attractionInput({
     name: " Sunset Beach ", description: " Walk from hotel ", season: "all year",

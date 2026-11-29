@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import express from "express";
 
+import { createApp } from "../app.js";
 import { runtimeConfig } from "../config.js";
 import {
   ApiError,
@@ -97,6 +98,19 @@ test("same-origin middleware rejects a mismatched browser Origin", async () => {
     });
     assert.equal(rejected.status, 403);
     assert.equal((await rejected.json()).code, "ORIGIN_NOT_ALLOWED");
+  });
+});
+
+test("createApp trusts X-Forwarded-Proto so a proxied HTTPS request is not rejected", async () => {  // รันหลัง reverse proxy เช่น Render: เบราว์เซอร์ส่ง Origin เป็น https แต่แอปเห็น http ถ้าไม่ตั้ง trust proxy
+  const app = createApp({ checkDatabase: async () => {} });
+
+  await withServer(app, async (baseUrl) => {
+    const httpsOrigin = baseUrl.replace("http://", "https://");
+    const response = await fetch(`${baseUrl}/api/auth/logout`, {
+      method: "POST",
+      headers: { Origin: httpsOrigin, "X-Forwarded-Proto": "https" }
+    });
+    assert.notEqual(response.status, 403);
   });
 });
 

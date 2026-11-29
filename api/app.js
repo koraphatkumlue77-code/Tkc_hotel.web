@@ -30,6 +30,7 @@ export function createApp({ checkDatabase, publicRoot, pool, authConfig, storage
   }
 
   const app = express();
+  app.set("trust proxy", 1);  // รันหลัง reverse proxy (เช่น Render) ให้ request.protocol อ่านค่าจริงจาก X-Forwarded-Proto ไม่งั้นการตรวจ origin จะปฏิเสธทุกคำขอที่เปลี่ยนข้อมูล
   app.disable("x-powered-by");
   app.use(requestIdMiddleware);
   app.use("/api", requireSameOrigin);
