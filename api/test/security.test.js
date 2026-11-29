@@ -61,6 +61,14 @@ test("runtimeConfig requires a strong authentication secret", () => {
   );
 });
 
+test("runtimeConfig reads the listen host from the environment", () => {  // Render ต้องให้เซิร์ฟเวอร์รับงานจากภายนอก แต่เครื่อง local ต้องคงเดิมที่ 127.0.0.1
+  const base = { AUTH_SECRET: "x".repeat(32) };
+
+  assert.equal(runtimeConfig({ ...base }).host, "127.0.0.1");
+  assert.equal(runtimeConfig({ ...base, HOST: "   " }).host, "127.0.0.1");
+  assert.equal(runtimeConfig({ ...base, HOST: "0.0.0.0" }).host, "0.0.0.0");
+});
+
 test("validation helpers normalize values and reject unsafe input", () => {
   assert.equal(normalizeEmail("  GUEST@Example.COM "), "guest@example.com");
   assert.equal(requireEmail("email", "guest@example.com"), "guest@example.com");

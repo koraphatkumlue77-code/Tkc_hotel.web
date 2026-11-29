@@ -21,6 +21,6 @@ const app = createApp({
   authConfig: config.auth
 });
 
-app.listen(config.port, "127.0.0.1", () => {
+app.listen(config.port, config.host, () => {
   console.log(`TKC Hotel web and API running at http://localhost:${config.port}`);
 });

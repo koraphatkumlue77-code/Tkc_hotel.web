@@ -34,6 +34,7 @@ export function runtimeConfig(env = process.env) {
 
   return {
     port,
+    host: env.HOST?.trim() || "127.0.0.1",  // เครื่อง local ไม่ต้องตั้ง ค่าตั้งต้นคงเดิม ส่วนโฮสต์ออนไลน์ตั้ง HOST=0.0.0.0 เพื่อรับคำขอจากภายนอก
     publicRoot: REPOSITORY_ROOT,
     storageRoot: env.PAYMENT_STORAGE_ROOT?.trim()
       ? path.resolve(env.PAYMENT_STORAGE_ROOT.trim())
