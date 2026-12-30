@@ -4,8 +4,7 @@
  * ลำดับการทำงาน: รับข้อมูลดิบ → validate/normalize → คืนข้อมูลที่ service ใช้ได้
  */
 
-import { ApiError } from "../../middleware/errors.js";
-import { requireObject, requireString } from "../../middleware/validation.js";
+import { requireObject, requireString, invalid, integer } from "../../middleware/validation.js";
 
 export function roundInput(body) {
   const value = requireObject(body);
@@ -55,5 +54,3 @@ function date(value, field) {
   if (Number.isNaN(parsed.valueOf()) || parsed.toISOString().slice(0, 10) !== value) invalid(field);
   return value;
 }
-function integer(value, field, min, max) { if (!Number.isSafeInteger(value) || value < min || value > max) invalid(field); return value; }
-function invalid(field) { throw new ApiError(400, "VALIDATION_ERROR", "Request validation failed", { fields: { [field]: "Invalid value" } }); }

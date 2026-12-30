@@ -17,17 +17,17 @@ export function createAuthModule({ pool, authConfig, bcryptCost }) {
   const session = createSessionTools(authConfig, service);
   const router = Router();
 
-  router.post("/register", asyncHandler(async (request, response) => {
+  router.post("/register", async (request, response) => {
     const principal = await service.register(request.body);
     session.issue(response, principal);
     response.status(201).json({ data: { principal } });
-  }));
+  });
 
-  router.post("/login", asyncHandler(async (request, response) => {
+  router.post("/login", async (request, response) => {
     const principal = await service.login(request.body);
     session.issue(response, principal);
     response.status(200).json({ data: { principal } });
-  }));
+  });
 
   router.post("/logout", (_request, response) => {
     session.clear(response);
@@ -38,21 +38,15 @@ export function createAuthModule({ pool, authConfig, bcryptCost }) {
     response.status(200).json({ data: { principal: request.principal } });
   });
 
-  router.patch("/profile", session.authenticate, asyncHandler(async (request, response) => {
+  router.patch("/profile", session.authenticate, async (request, response) => {
     const principal = await service.updateProfile(request.body, request.principal);
     response.status(200).json({ data: { principal } });
-  }));
+  });
 
-  router.post("/change-password", session.authenticate, asyncHandler(async (request, response) => {
+  router.post("/change-password", session.authenticate, async (request, response) => {
     await service.changePassword(request.body, request.principal);
     response.status(204).end();
-  }));
+  });
 
   return { router, authenticate: session.authenticate };
-}
-
-function asyncHandler(handler) {
-  return (request, response, next) => {
-    Promise.resolve(handler(request, response, next)).catch(next);
-  };
 }

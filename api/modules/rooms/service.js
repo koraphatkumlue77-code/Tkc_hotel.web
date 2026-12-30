@@ -4,8 +4,8 @@
  * ลำดับการทำงาน: รับข้อมูลที่ตรวจแล้ว → ตรวจสิทธิ์/กฎธุรกิจ → เรียก repository
  */
 
-import { ApiError } from "../../middleware/errors.js";
-import { requireObject, requireString } from "../../middleware/validation.js";
+import { requireObject, requireString, invalid, integer } from "../../middleware/validation.js";
+import { bangkokDate } from "../../time.js";  // วันที่/เวลาแบบไทย ใช้ร่วมกันทุกโมดูล
 
 const ROOM_STATUSES = ["AVAILABLE", "OCCUPIED", "NEEDS_CLEANING", "OUT_OF_SERVICE"];
 
@@ -46,13 +46,8 @@ export class RoomsService {
     const roomTypeId = query.roomTypeId === undefined
       ? null
       : routeInteger(query.roomTypeId, "roomTypeId", 1, Number.MAX_SAFE_INTEGER);
-    if (status && !ROOM_STATUSES.includes(status)) validationError("status");
-    const today = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Bangkok",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit"
-    }).format(new Date());
+    if (status && !ROOM_STATUSES.includes(status)) invalid("status");
+    const today = bangkokDate();
     const [data, summary] = await Promise.all([
       this.repository.listStaffRooms({ status, roomTypeId, limit, offset: (page - 1) * limit }),
       this.repository.summarizeStaffRooms({ roomTypeId, today })
@@ -67,8 +62,8 @@ export class RoomsService {
     const roomId = routeInteger(roomIdValue, "roomId", 1, Number.MAX_SAFE_INTEGER);
     const value = requireObject(body);
     const status = requireString("status", value.status, { max: 30 }).toUpperCase();
-    if (!ROOM_STATUSES.includes(status)) validationError("status");
-    const expectedVersion = jsonInteger(value.expectedVersion, "expectedVersion", 0, Number.MAX_SAFE_INTEGER);
+    if (!ROOM_STATUSES.includes(status)) invalid("status");
+    const expectedVersion = integer(value.expectedVersion, "expectedVersion", 0, Number.MAX_SAFE_INTEGER);
     const reason = requireString("reason", value.reason, { max: 250 });
     return this.repository.updateRoomStatus({
       roomId,
@@ -115,14 +110,9 @@ export class RoomsService {
 function validateAvailability(query) {
   const checkIn = strictDate("checkIn", query.checkIn);
   const checkOut = strictDate("checkOut", query.checkOut);
-  if (checkOut <= checkIn) validationError("checkOut");
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Bangkok",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).format(new Date());
-  if (checkIn < today) validationError("checkIn");
+  if (checkOut <= checkIn) invalid("checkOut");
+  const today = bangkokDate();
+  if (checkIn < today) invalid("checkIn");
   let guests = null;
   if (query.guests !== undefined) {
     guests = routeInteger(query.guests, "guests", 1, 20);
@@ -132,38 +122,27 @@ function validateAvailability(query) {
 
 function strictDate(field, value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    validationError(field);
+    invalid(field);
   }
   const parsed = new Date(`${value}T00:00:00Z`);
   if (Number.isNaN(parsed.valueOf()) || parsed.toISOString().slice(0, 10) !== value) {
-    validationError(field);
+    invalid(field);
   }
   return value;
 }
 
-function validationError(field) {
-  throw new ApiError(400, "VALIDATION_ERROR", "Request validation failed", {
-    fields: { [field]: "Invalid value" }
-  });
-}
-
 function routeInteger(value, field, min, max) {
-  if (typeof value !== "string" || !/^(0|[1-9]\d*)$/.test(value)) validationError(field);
+  if (typeof value !== "string" || !/^(0|[1-9]\d*)$/.test(value)) invalid(field);
   const number = Number(value);
-  if (!Number.isSafeInteger(number) || number < min || number > max) validationError(field);
+  if (!Number.isSafeInteger(number) || number < min || number > max) invalid(field);
   return number;
-}
-
-function jsonInteger(value, field, min, max) {
-  if (!Number.isSafeInteger(value) || value < min || value > max) validationError(field);
-  return value;
 }
 
 function validateRoomType(body) {
   const value = requireObject(body);
   return {
     name: requireString("name", value.name, { max: 50 }),
-    capacity: jsonInteger(value.capacity, "capacity", 1, 20),
+    capacity: integer(value.capacity, "capacity", 1, 20),
     pricePerNight: decimal("pricePerNight", value.pricePerNight),
     breakfastDailyRate: decimal("breakfastDailyRate", value.breakfastDailyRate)
   };
@@ -172,19 +151,19 @@ function validateRoomType(body) {
 function validateRoomCatalog(body, needsVersion) {
   const value = requireObject(body);
   const result = {
-    roomTypeId: jsonInteger(value.roomTypeId, "roomTypeId", 1, Number.MAX_SAFE_INTEGER),
+    roomTypeId: integer(value.roomTypeId, "roomTypeId", 1, Number.MAX_SAFE_INTEGER),
     code: requireString("code", value.code, { max: 20 }).toUpperCase(),
     area: value.area == null || value.area === ""
       ? null
       : requireString("area", value.area, { max: 100 })
   };
   if (needsVersion) {
-    result.expectedVersion = jsonInteger(value.expectedVersion, "expectedVersion", 0, Number.MAX_SAFE_INTEGER);
+    result.expectedVersion = integer(value.expectedVersion, "expectedVersion", 0, Number.MAX_SAFE_INTEGER);
   }
   return result;
 }
 
 function decimal(field, value) {
-  if (!/^\d{1,10}(\.\d{1,2})?$/.test(String(value))) validationError(field);
+  if (!/^\d{1,10}(\.\d{1,2})?$/.test(String(value))) invalid(field);
   return Number(value).toFixed(2);
 }

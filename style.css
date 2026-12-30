@@ -896,12 +896,6 @@ h2 {
   color: #0c1a30;
 }
 
-.kpi-trend.positive {
-  font-size: 12px;
-  font-weight: 700;
-  color: #16a34a;
-}
-
 .kpi-sub {
   font-size: 12px;
   color: #8c95a6;
@@ -1198,26 +1192,11 @@ body.accounting-payments-expanded {
 .text-purple { color: #7c3aed; }
 .text-red { color: #dc2626; }
 
-.status-select {
-  background: white;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  padding: 6px 10px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #0c1a30;
-}
-
 .reception-chat-card {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   min-height: 320px;
-}
-
-.online-status {
-  color: #16a34a !important;
-  font-weight: 600;
 }
 
 .rec-chat-messages {
@@ -1443,10 +1422,7 @@ body.accounting-payments-expanded {
   font-size: 19px;
 }
 
-.bg-green { background: #dcfce7; }
-.bg-orange { background: #ffedd5; }
 .bg-cyan { background: #cffafe; }
-.bg-purple { background: #f3e8ff; }
 
 .fa-info { flex: 1; }
 .fa-info strong { display: block; font-size: 14px; }
@@ -1464,18 +1440,6 @@ body.accounting-payments-expanded {
 .status-badge.green { background: #dcfce7; color: #15803d; }
 .status-badge.yellow { background: #fef3c7; color: #b45309; }
 .status-badge.red-soft { background: #fee2e2; color: #b91c1c; }
-
-.staff-perm-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 12px 16px;
-  background: #f8f9fc;
-  border-radius: 12px;
-  font-size: 13px;
-}
 
 /* History Split Grid */
 .count-pill {
@@ -1689,19 +1653,6 @@ dialog.custom-booking-modal, dialog.custom-login-modal {
 
 .login-error-text { color: #dc2626; font-size: 13px; font-weight: 700; margin: 0; text-align: center; }
 
-.staff-demo-box { background: #eef2f9; padding: 10px; border-radius: 12px; text-align: center; }
-.staff-demo-box small { display: block; font-size: 11px; color: #475569; margin-bottom: 6px; font-weight: 600; }
-.demo-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-.demo-chips button {
-  background: white;
-  color: #082344;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  padding: 5px 10px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
 .submit-login-btn, .submit-booking-btn {
   width: 100%;
   padding: 14px;
@@ -1876,20 +1827,6 @@ dialog.custom-booking-modal, dialog.custom-login-modal {
 }
 
 .pay-details-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
-.slip-upload-box {
-  border: 1.5px dashed #8ba8df;
-  background: #eaf1fd;
-  border-radius: 14px;
-  padding: 11px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.slip-upload-box input[type="file"] { display: none; }
 
 
 /* ═══ ส่วน REVIEWS: รีวิวจากลูกค้า — ดาว + ข้อความ ═══ */
@@ -2337,7 +2274,6 @@ blockquote { margin: 0; border: 1px solid #ffffff25; border-radius: 18px; paddin
 .booking-amounts dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .booking-slip-input { max-width: 100%; }
 #booking-form .demo-note, #my-bookings-dialog .demo-note { color: #445671; }
-#booking-form .slip-upload-box { overflow-wrap: anywhere; }
 #booking-form .bank-acc { overflow-wrap: anywhere; }
 
 #my-bookings-button { white-space: normal; }

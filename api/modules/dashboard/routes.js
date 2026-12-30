@@ -14,10 +14,6 @@ export function createDashboardModule({ pool, authenticate }) {
   const router = Router();
   router.get("/staff/dashboard-summary", authenticate,
     requireRoles("superadmin", "reception", "management"),
-    asyncHandler(async (_request, response) => response.json({ data: await repository.summary() })));
+    async (_request, response) => response.json({ data: await repository.summary() }));
   return { router };
-}
-
-function asyncHandler(handler) {
-  return (request, response, next) => Promise.resolve(handler(request, response, next)).catch(next);
 }

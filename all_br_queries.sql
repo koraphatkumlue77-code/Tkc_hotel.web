@@ -21,7 +21,7 @@ USE tkc_hotel_dev;
 
 -- ----------------------------------------------------------------------
 -- BR-1 ข้อมูลห้องในระบบ (REQ-01)
--- โค้ด: api/modules/rooms/repository.js บรรทัด 254  ฟังก์ชัน createRoom()
+-- โค้ด: api/modules/rooms/repository.js บรรทัด 247  ฟังก์ชัน createRoom()
 -- ค้น: BR-1  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- -- เพิ่มห้อง
@@ -32,13 +32,13 @@ SELECT room_id, room_code, room_type_id, current_status, area FROM Room ORDER BY
 
 -- ----------------------------------------------------------------------
 -- BR-2 หน้าแสดงประเภทห้อง (REQ-01)
--- โค้ด: api/modules/rooms/repository.js บรรทัด 11  ฟังก์ชัน listRoomTypes()
+-- โค้ด: api/modules/rooms/repository.js บรรทัด 12  ฟังก์ชัน listRoomTypes()
 -- ค้น: BR-2  (เปิดปุ่ม ab)
 -- [คัดลอกจากโค้ดได้เลย] ไม่มี ? ให้แทน คัดลอกตั้งแต่ /* BR-... */ จนถึงก่อนเครื่องหมาย ` แล้วรันได้ทันที
 
 -- ----------------------------------------------------------------------
 -- BR-3 รหัสห้องในหน้าสถานะห้อง (REQ-01)
--- โค้ด: api/modules/rooms/repository.js บรรทัด 127  ฟังก์ชัน listStaffRooms()
+-- โค้ด: api/modules/rooms/repository.js บรรทัด 128  ฟังก์ชัน listStaffRooms()
 -- ค้น: BR-3  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 -- ยิง query
@@ -52,19 +52,19 @@ ORDER BY r.room_code LIMIT 20 OFFSET 0;  -- เรียงตามเลขห
 
 -- ----------------------------------------------------------------------
 -- BR-4 หน้าสถานะห้องของต้อนรับ (REQ-01)
--- โค้ด: api/modules/rooms/repository.js บรรทัด 127  ฟังก์ชัน listStaffRooms()
+-- โค้ด: api/modules/rooms/repository.js บรรทัด 128  ฟังก์ชัน listStaffRooms()
 -- ค้น: BR-4  (เปิดปุ่ม ab)
 -- ใช้ query เดียวกับ BR-3 ด้านบน
 
 -- ----------------------------------------------------------------------
 -- BR-5 คิวงานแม่บ้านอัตโนมัติ (REQ-10)
--- โค้ด: api/modules/room-operations/repository.js บรรทัด 8  ฟังก์ชัน listCleaning()
+-- โค้ด: api/modules/room-operations/repository.js บรรทัด 9  ฟังก์ชัน listCleaning()
 -- ค้น: BR-5  (เปิดปุ่ม ab)
 -- [คัดลอกจากโค้ดได้เลย] ไม่มี ? ให้แทน คัดลอกตั้งแต่ /* BR-... */ จนถึงก่อนเครื่องหมาย ` แล้วรันได้ทันที
 
 -- ----------------------------------------------------------------------
 -- BR-6 ค้นห้องว่างตามช่วงวัน (REQ-01)
--- โค้ด: api/modules/rooms/repository.js บรรทัด 26  ฟังก์ชัน findAvailability()
+-- โค้ด: api/modules/rooms/repository.js บรรทัด 27  ฟังก์ชัน findAvailability()
 -- ค้น: BR-6  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 -- ยิง query ใหญ่คำนวณห้องว่างแต่ละประเภท
@@ -153,7 +153,7 @@ ORDER BY rt.room_type_id;  -- เรียงตามรหัสประเ�
 
 -- ----------------------------------------------------------------------
 -- BR-7 ตรวจจำนวนคนตอนจอง (REQ-01)
--- โค้ด: api/modules/bookings/repository.js บรรทัด 863  ฟังก์ชัน lockRoomTypes()
+-- โค้ด: api/modules/bookings/repository.js บรรทัด 832  ฟังก์ชัน lockRoomTypes()
 -- ค้น: BR-7  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 -- ยิง query
@@ -167,7 +167,7 @@ FOR UPDATE;  -- ล็อกแถว
 
 -- ----------------------------------------------------------------------
 -- BR-8 หน้าการจองของฉัน (REQ-03)
--- โค้ด: api/modules/bookings/repository.js บรรทัด 380  ฟังก์ชัน listMine()
+-- โค้ด: api/modules/bookings/repository.js บรรทัด 374  ฟังก์ชัน listMine()
 -- ค้น: BR-8  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 -- ดึงรายการ
@@ -223,7 +223,7 @@ SELECT booking_room_id, booking_id, room_type_id, guest_count, nightly_rate_snap
 
 -- ----------------------------------------------------------------------
 -- BR-11 ประวัติการใช้ห้อง (REQ-02)
--- โค้ด: api/modules/stays/repository.js บรรทัด 67  ฟังก์ชัน assign()
+-- โค้ด: api/modules/stays/repository.js บรรทัด 69  ฟังก์ชัน assign()
 -- ค้น: BR-11  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- -- สร้างการจัดห้องใหม่
@@ -235,7 +235,7 @@ SELECT ra.assignment_id, br.booking_id, ra.booking_room_id, ra.room_id, ra.effec
 
 -- ----------------------------------------------------------------------
 -- BR-12 ระบบกันจองทับซ้อน (REQ-01)
--- โค้ด: api/modules/bookings/repository.js บรรทัด 899  ฟังก์ชัน ensureInventory()
+-- โค้ด: api/modules/bookings/repository.js บรรทัด 868  ฟังก์ชัน ensureInventory()
 -- ค้น: BR-12  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 -- นับห้องในประเภทนี้
@@ -275,7 +275,7 @@ SELECT  -- เลือก 3 ค่า
 
 -- ----------------------------------------------------------------------
 -- BR-13 ฟอร์ม Check-in ของต้อนรับ (REQ-07)
--- โค้ด: api/modules/payments/repository.js บรรทัด 541  ฟังก์ชัน settleStay()
+-- โค้ด: api/modules/payments/repository.js บรรทัด 513  ฟังก์ชัน settleStay()
 -- ค้น: BR-13  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- -- อัปเดตการจอง
@@ -286,7 +286,7 @@ SELECT booking_code, status, actual_check_in_at, checked_in_by, actual_check_out
 
 -- ----------------------------------------------------------------------
 -- BR-14 ทุกการเข้าพักมีรหัสจอง (REQ-07)
--- โค้ด: api/modules/payments/repository.js บรรทัด 433  ฟังก์ชัน previewSettlement()
+-- โค้ด: api/modules/payments/repository.js บรรทัด 407  ฟังก์ชัน previewSettlement()
 -- ค้น: BR-14  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 SELECT b.booking_id AS id, b.booking_code AS bookingCode, b.status,  -- รหัส รหัสจอง สถานะ
@@ -310,7 +310,7 @@ WHERE b.booking_code = 'TKC-MWJD1XMC-213C6F' LIMIT 1;
 
 -- ----------------------------------------------------------------------
 -- BR-15 หน้าตรวจสลิปของบัญชี (REQ-05)
--- โค้ด: api/modules/payments/repository.js บรรทัด 197  ฟังก์ชัน listAccounting()
+-- โค้ด: api/modules/payments/repository.js บรรทัด 190  ฟังก์ชัน listAccounting()
 -- ค้น: BR-15  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 -- ดึงรายการ
@@ -334,7 +334,7 @@ LIMIT 20 OFFSET 0;  -- แบ่งหน้า
 
 -- ----------------------------------------------------------------------
 -- BR-16 มัดจำและยอดคงเหลือ (REQ-05)
--- โค้ด: api/modules/bookings/repository.js บรรทัด 494  ฟังก์ชัน getMine()
+-- โค้ด: api/modules/bookings/repository.js บรรทัด 488  ฟังก์ชัน getMine()
 -- ค้น: BR-16  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 -- ชุด 5: ยอดที่จ่ายแล้ว
@@ -346,13 +346,13 @@ FROM Payment WHERE booking_id = 9;  -- ของการจองนี้
 
 -- ----------------------------------------------------------------------
 -- BR-17 หน้าเลือกบริการเสริม (REQ-08)
--- โค้ด: api/modules/services/repository.js บรรทัด 11  ฟังก์ชัน list()
+-- โค้ด: api/modules/services/repository.js บรรทัด 13  ฟังก์ชัน list()
 -- ค้น: BR-17  (เปิดปุ่ม ab)
 -- [คัดลอกจากโค้ดได้เลย] ไม่มี ? ให้แทน คัดลอกตั้งแต่ /* BR-... */ จนถึงก่อนเครื่องหมาย ` แล้วรันได้ทันที
 
 -- ----------------------------------------------------------------------
 -- BR-18 รายการบริการในใบจอง (REQ-08)
--- โค้ด: api/modules/bookings/repository.js บรรทัด 458  ฟังก์ชัน getMine()
+-- โค้ด: api/modules/bookings/repository.js บรรทัด 452  ฟังก์ชัน getMine()
 -- ค้น: BR-18  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 -- ชุด 3: บริการเสริม
@@ -382,7 +382,7 @@ ORDER BY bs.booking_service_id, su.usage_date, su.booking_room_id;  -- เรี
 
 -- ----------------------------------------------------------------------
 -- BR-19 แผงงานแยกตามบทบาท (REQ-12)
--- โค้ด: api/modules/auth/repository.js บรรทัด 54  ฟังก์ชัน findEmployeeByEmail()
+-- โค้ด: api/modules/auth/repository.js บรรทัด 48  ฟังก์ชัน findEmployeeByEmail()
 -- ค้น: BR-19  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 -- SQL ส่วนต้นของพนักงาน
@@ -393,7 +393,7 @@ FROM Employee WHERE email = 'reception@tkc-hotel.local' LIMIT 1;
 
 -- ----------------------------------------------------------------------
 -- BR-20 หน้าจัดการพนักงาน (REQ-12)
--- โค้ด: api/modules/employees/repository.js บรรทัด 29  ฟังก์ชัน update()
+-- โค้ด: api/modules/employees/repository.js บรรทัด 30  ฟังก์ชัน update()
 -- ค้น: BR-20  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- UPDATE Employee SET department_name=@department,role_name=@role,name=@name,email=@email,active=@active WHERE employee_id=@id;
@@ -402,14 +402,14 @@ SELECT employee_id, name, email, department_name, role_name, active FROM Employe
 
 -- ----------------------------------------------------------------------
 -- BR-21 ข้อมูลพนักงานในระบบ (REQ-12)
--- โค้ด: api/modules/employees/repository.js บรรทัด 10  ฟังก์ชัน list()
+-- โค้ด: api/modules/employees/repository.js บรรทัด 11  ฟังก์ชัน list()
 -- ค้น: BR-21  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 SELECT employee_id AS id,department_name AS department,LOWER(role_name) AS role,name,email,active FROM Employee ORDER BY employee_id LIMIT 20 OFFSET 0;
 
 -- ----------------------------------------------------------------------
 -- BR-22 ชื่อผู้ทำในทุกรายการ (REQ-12)
--- โค้ด: api/modules/auth/repository.js บรรทัด 172  ฟังก์ชัน writeAudit()
+-- โค้ด: api/modules/auth/repository.js บรรทัด 142  ฟังก์ชัน writeAudit()
 -- ค้น: BR-22  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- INSERT INTO AuditLog  -- ลงตาราง AuditLog
@@ -428,7 +428,7 @@ SELECT audit_log_id AS id,entity_type AS entityType,entity_id AS entityId,action
 
 -- ----------------------------------------------------------------------
 -- BR-24 ล็อกอินก่อนจองออนไลน์ (REQ-03)
--- โค้ด: api/modules/auth/repository.js บรรทัด 46  ฟังก์ชัน findCustomerByEmail()
+-- โค้ด: api/modules/auth/repository.js บรรทัด 40  ฟังก์ชัน findCustomerByEmail()
 -- ค้น: BR-24  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 -- SQL ส่วนต้นของลูกค้า
@@ -452,7 +452,7 @@ SELECT customer_id, full_name, email, phone, member_status, registered_at FROM C
 
 -- ----------------------------------------------------------------------
 -- BR-26 ฟอร์มผู้ร่วมทริป (จองเป็นกลุ่ม) (REQ-09)
--- โค้ด: api/modules/tours/repository.js บรรทัด 166  ฟังก์ชัน addParty()
+-- โค้ด: api/modules/tours/repository.js บรรทัด 168  ฟังก์ชัน addParty()
 -- ค้น: BR-26  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- -- เพิ่มการจองทัวร์
@@ -471,13 +471,13 @@ SELECT tour_reservation_id, booking_id, tour_round_id, participant_code, partici
 
 -- ----------------------------------------------------------------------
 -- BR-28 ปุ่มจัดห้องของ Superadmin (REQ-07)
--- โค้ด: api/modules/stays/repository.js บรรทัด 67  ฟังก์ชัน assign()
+-- โค้ด: api/modules/stays/repository.js บรรทัด 69  ฟังก์ชัน assign()
 -- ค้น: BR-28  (เปิดปุ่ม ab)
 -- ใช้ query เดียวกับ BR-11 ด้านบน
 
 -- ----------------------------------------------------------------------
 -- BR-29 ปุ่มเปลี่ยนห้อง (REQ-07)
--- โค้ด: api/modules/stays/repository.js บรรทัด 63  ฟังก์ชัน assign()
+-- โค้ด: api/modules/stays/repository.js บรรทัด 65  ฟังก์ชัน assign()
 -- ค้น: BR-29  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- UPDATE RoomAssignment SET effective_to = effective_from WHERE assignment_id = @id;
@@ -509,7 +509,7 @@ SELECT booking_code, status, room_subtotal_snapshot AS ค่าห้อง, se
 
 -- ----------------------------------------------------------------------
 -- BR-35 เก็บยอดตอน Check-in (REQ-05)
--- โค้ด: api/modules/payments/repository.js บรรทัด 505  ฟังก์ชัน settleStay()
+-- โค้ด: api/modules/payments/repository.js บรรทัด 477  ฟังก์ชัน settleStay()
 -- ค้น: BR-35  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- -- บันทึกการชำระ
@@ -522,7 +522,7 @@ SELECT payment_id, booking_id, transaction_type, method, amount, status, submitt
 
 -- ----------------------------------------------------------------------
 -- BR-36 อัปโหลดสลิปและบัญชีตรวจ (REQ-05)
--- โค้ด: api/modules/payments/repository.js บรรทัด 42  ฟังก์ชัน submitInitialProof()
+-- โค้ด: api/modules/payments/repository.js บรรทัด 55  ฟังก์ชัน submitInitialProof()
 -- ค้น: BR-36  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- -- บันทึกการชำระใหม่
@@ -541,7 +541,7 @@ SELECT payment_id, booking_id, transaction_type, direction, method, amount, stat
 
 -- ----------------------------------------------------------------------
 -- BR-38 สถานะรอตรวจสอบ (REQ-05)
--- โค้ด: api/modules/payments/repository.js บรรทัด 290  ฟังก์ชัน decide()
+-- โค้ด: api/modules/payments/repository.js บรรทัด 281  ฟังก์ชัน decide()
 -- ค้น: BR-38  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- -- อัปเดตการจอง
@@ -555,19 +555,19 @@ SELECT p.payment_id, p.status, p.rejection_reason, b.booking_code, b.status AS b
 
 -- ----------------------------------------------------------------------
 -- BR-40 รวบเก็บเงินตอน Check-out (REQ-08)
--- โค้ด: api/modules/payments/repository.js บรรทัด 505  ฟังก์ชัน settleStay()
+-- โค้ด: api/modules/payments/repository.js บรรทัด 477  ฟังก์ชัน settleStay()
 -- ค้น: BR-40  (เปิดปุ่ม ab)
 -- ใช้ query เดียวกับ BR-35 ด้านบน
 
 -- ----------------------------------------------------------------------
 -- BR-41 สระว่ายน้ำรวมค่าห้อง ไม่คิดเงินเพิ่ม (REQ-08)
--- โค้ด: api/modules/services/repository.js บรรทัด 11  ฟังก์ชัน list()
+-- โค้ด: api/modules/services/repository.js บรรทัด 13  ฟังก์ชัน list()
 -- ค้น: BR-41  (เปิดปุ่ม ab)
 -- ใช้ query เดียวกับ BR-17 ด้านบน
 
 -- ----------------------------------------------------------------------
 -- BR-42 หน้าจองรอบใช้บริการ (REQ-08)
--- โค้ด: api/modules/services/repository.js บรรทัด 51  ฟังก์ชัน listRounds()
+-- โค้ด: api/modules/services/repository.js บรรทัด 53  ฟังก์ชัน listRounds()
 -- ค้น: BR-42  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 -- นับจำนวนคนที่จองแล้วในแต่ละรอบเวลาของวันนั้น
@@ -597,7 +597,7 @@ SELECT bs.booking_id, su.booking_room_id, su.usage_date, su.unit_price_snapshot,
 
 -- ----------------------------------------------------------------------
 -- BR-44 ชุดบริการเดียวทั้งใบจอง (REQ-08)
--- โค้ด: api/modules/services/repository.js บรรทัด 262  ฟังก์ชัน createService()
+-- โค้ด: api/modules/services/repository.js บรรทัด 259  ฟังก์ชัน createService()
 -- ค้น: BR-44  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 -- ตรวจว่าเลือกบริการเดียวกันซ้ำหรือไม่
@@ -609,7 +609,7 @@ WHERE bs.booking_id = 9 AND bs.service_id = 3 AND bs.status = 'SELECTED'  -- ก
 
 -- ----------------------------------------------------------------------
 -- BR-45 ต้อนรับเพิ่มบริการหลัง Check-in (REQ-08)
--- โค้ด: api/modules/services/repository.js บรรทัด 130  ฟังก์ชัน addStaff()
+-- โค้ด: api/modules/services/repository.js บรรทัด 132  ฟังก์ชัน addStaff()
 -- ค้น: BR-45  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 -- ตรวจว่า idempotency key นี้เคยใช้แล้วหรือยัง (ดูจาก AuditLog)
@@ -622,7 +622,7 @@ ORDER BY audit_log_id DESC LIMIT 1 FOR UPDATE;  -- เอาล่าสุด 1
 
 -- ----------------------------------------------------------------------
 -- BR-46 หน้าจองทริป (REQ-09)
--- โค้ด: api/modules/tours/repository.js บรรทัด 11  ฟังก์ชัน listRounds()
+-- โค้ด: api/modules/tours/repository.js บรรทัด 13  ฟังก์ชัน listRounds()
 -- ค้น: BR-46  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 -- ดึงรอบทัวร์พร้อมจำนวนที่นั่งคงเหลือ
@@ -644,7 +644,7 @@ ORDER BY tr.tour_date, tr.start_time, tr.tour_round_id;  -- เรียงต�
 
 -- ----------------------------------------------------------------------
 -- BR-47 รอบสร้างอัตโนมัติ (REQ-09)
--- โค้ด: api/modules/tours/repository.js บรรทัด 51  ฟังก์ชัน ensureScheduledRounds()
+-- โค้ด: api/modules/tours/repository.js บรรทัด 53  ฟังก์ชัน ensureScheduledRounds()
 -- ค้น: BR-47  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- -- เพิ่มรอบทั้งหมดในคำสั่งเดียว
@@ -656,19 +656,19 @@ SELECT tour_round_id, service_id, tour_date, start_time, capacity, status FROM T
 
 -- ----------------------------------------------------------------------
 -- BR-48 แสดงที่ว่างแต่ละรอบ (REQ-09)
--- โค้ด: api/modules/tours/repository.js บรรทัด 11  ฟังก์ชัน listRounds()
+-- โค้ด: api/modules/tours/repository.js บรรทัด 13  ฟังก์ชัน listRounds()
 -- ค้น: BR-48  (เปิดปุ่ม ab)
 -- ใช้ query เดียวกับ BR-46 ด้านบน
 
 -- ----------------------------------------------------------------------
 -- BR-49 แสดงราคาเป็น ฟรี (REQ-09)
--- โค้ด: api/modules/tours/repository.js บรรทัด 166  ฟังก์ชัน addParty()
+-- โค้ด: api/modules/tours/repository.js บรรทัด 168  ฟังก์ชัน addParty()
 -- ค้น: BR-49  (เปิดปุ่ม ab)
 -- ใช้ query เดียวกับ BR-26 ด้านบน
 
 -- ----------------------------------------------------------------------
 -- BR-50 จองไม่ครบถือว่าไม่สำเร็จ (REQ-09)
--- โค้ด: api/modules/tours/repository.js บรรทัด 152  ฟังก์ชัน addParty()
+-- โค้ด: api/modules/tours/repository.js บรรทัด 154  ฟังก์ชัน addParty()
 -- ค้น: BR-50  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 -- นับที่นั่งที่ถูกจองแล้วในรอบนี้
@@ -680,7 +680,7 @@ WHERE reservation.tour_round_id = 1 AND reservation.status <> 'CANCELLED'  -- �
 
 -- ----------------------------------------------------------------------
 -- BR-51 ยอดชำระไม่เปลี่ยน (REQ-09)
--- โค้ด: api/modules/tours/repository.js บรรทัด 229  ฟังก์ชัน addAmount()
+-- โค้ด: api/modules/tours/repository.js บรรทัด 235  ฟังก์ชัน addAmount()
 -- ค้น: BR-51  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- UPDATE Booking SET service_subtotal_snapshot = service_subtotal_snapshot + @amount, total_snapshot = total_snapshot + @amount WHERE booking_id = @booking_id;
@@ -689,7 +689,7 @@ SELECT booking_code, service_subtotal_snapshot, total_snapshot FROM Booking WHER
 
 -- ----------------------------------------------------------------------
 -- BR-52 ปุ่มยกเลิกทริปในหน้าการจองของลูกค้า (REQ-09)
--- โค้ด: api/modules/tours/repository.js บรรทัด 204  ฟังก์ชัน cancel()
+-- โค้ด: api/modules/tours/repository.js บรรทัด 206  ฟังก์ชัน cancel()
 -- ค้น: BR-52  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- UPDATE TourReservation SET status = 'CANCELLED' WHERE tour_reservation_id = @tour_reservation_id;
@@ -698,7 +698,7 @@ SELECT tour_reservation_id, booking_id, tour_round_id, status FROM TourReservati
 
 -- ----------------------------------------------------------------------
 -- BR-53 หน้าจัดการโปรโมชั่น (REQ-04)
--- โค้ด: api/modules/promotions/repository.js บรรทัด 8  ฟังก์ชัน listPromotions()
+-- โค้ด: api/modules/promotions/repository.js บรรทัด 9  ฟังก์ชัน listPromotions()
 -- ค้น: BR-53  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 -- SQL ส่วนต้นของโปรโมชัน
@@ -722,7 +722,7 @@ SELECT booking_id, promotion_id, sequence_no, percent_snapshot, base_amount_befo
 
 -- ----------------------------------------------------------------------
 -- BR-55 ส่วนลดติดอยู่กับใบจอง (REQ-04)
--- โค้ด: api/modules/bookings/repository.js บรรทัด 484  ฟังก์ชัน getMine()
+-- โค้ด: api/modules/bookings/repository.js บรรทัด 478  ฟังก์ชัน getMine()
 -- ค้น: BR-55  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 -- ชุด 4: โปรโมชันที่ใช้
@@ -736,7 +736,7 @@ WHERE bp.booking_id = 9 ORDER BY bp.sequence_no;  -- ของการจอง
 
 -- ----------------------------------------------------------------------
 -- BR-56 ปุ่มยกเลิกก่อนวันเข้าพัก (REQ-06)
--- โค้ด: api/modules/bookings/repository.js บรรทัด 569  ฟังก์ชัน cancelMine()
+-- โค้ด: api/modules/bookings/repository.js บรรทัด 563  ฟังก์ชัน cancelMine()
 -- ค้น: BR-56  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- -- อัปเดตการจอง
@@ -748,7 +748,7 @@ SELECT booking_code, status, status_changed_at FROM Booking WHERE status = 'CANC
 
 -- ----------------------------------------------------------------------
 -- BR-57 ระบบห้ามยกเลิกย้อนหลัง No-show ไม่คืนเงิน (REQ-06)
--- โค้ด: api/modules/stays/repository.js บรรทัด 151  ฟังก์ชัน noShow()
+-- โค้ด: api/modules/stays/repository.js บรรทัด 153  ฟังก์ชัน noShow()
 -- ค้น: BR-57  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- -- อัปเดตการจอง
@@ -759,7 +759,7 @@ SELECT booking_code, status, status_changed_at, status_changed_by FROM Booking W
 
 -- ----------------------------------------------------------------------
 -- BR-58 ปุ่มยกเลิกบริการเสริมในหน้าการจองของลูกค้า (REQ-06)
--- โค้ด: api/modules/services/repository.js บรรทัด 115  ฟังก์ชัน cancelCustomer()
+-- โค้ด: api/modules/services/repository.js บรรทัด 117  ฟังก์ชัน cancelCustomer()
 -- ค้น: BR-58  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- UPDATE BookingService SET status = 'CANCELLED' WHERE booking_service_id = @booking_service_id;
@@ -768,7 +768,7 @@ SELECT booking_service_id, booking_id, service_id, status FROM BookingService WH
 
 -- ----------------------------------------------------------------------
 -- BR-59 ทริปไม่มียอดคืน (REQ-06)
--- โค้ด: api/modules/tours/repository.js บรรทัด 191  ฟังก์ชัน cancel()
+-- โค้ด: api/modules/tours/repository.js บรรทัด 193  ฟังก์ชัน cancel()
 -- ค้น: BR-59  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 -- อ่านการจองทัวร์พร้อมสถานะการจองห้อง
@@ -780,7 +780,7 @@ WHERE reservation.tour_reservation_id = 1 AND reservation.booking_id = 9 AND b.c
 
 -- ----------------------------------------------------------------------
 -- BR-60 คำขอคืนเงินรายการเดียว (REQ-06)
--- โค้ด: api/modules/refunds/repository.js บรรทัด 15  ฟังก์ชัน request()
+-- โค้ด: api/modules/refunds/repository.js บรรทัด 16  ฟังก์ชัน request()
 -- ค้น: BR-60  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 SELECT COALESCE(SUM(amount), 0) AS amount FROM Payment  -- รวมยอดที่ขอคืนไปแล้วจากรายการนี้
@@ -788,7 +788,7 @@ WHERE related_payment_id = 1 AND transaction_type = 'REFUND_REQUEST' AND status 
 
 -- ----------------------------------------------------------------------
 -- BR-61 3 หน้าจอ ขอ อนุมัติ จ่าย: ขอคืนเงิน (REQ-06)
--- โค้ด: api/modules/refunds/repository.js บรรทัด 20  ฟังก์ชัน request()
+-- โค้ด: api/modules/refunds/repository.js บรรทัด 21  ฟังก์ชัน request()
 -- ค้น: BR-61  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- INSERT INTO Payment  -- สร้างคำขอคืนเงินเป็นแถวใหม่ใน Payment
@@ -800,7 +800,7 @@ SELECT payment_id, related_payment_id, booking_id, transaction_type, direction, 
 
 -- ----------------------------------------------------------------------
 -- BR-61 3 หน้าจอ ขอ อนุมัติ จ่าย: อนุมัติ (REQ-06)
--- โค้ด: api/modules/refunds/repository.js บรรทัด 41  ฟังก์ชัน decide()
+-- โค้ด: api/modules/refunds/repository.js บรรทัด 42  ฟังก์ชัน decide()
 -- ค้น: BR-61  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- UPDATE Payment SET status = 'APPROVED', approved_by = @employee_id, approved_at = CURRENT_TIMESTAMP WHERE payment_id = @refund_id;
@@ -809,7 +809,7 @@ SELECT payment_id, related_payment_id, booking_id, transaction_type, direction, 
 
 -- ----------------------------------------------------------------------
 -- BR-61 3 หน้าจอ ขอ อนุมัติ จ่าย: จ่ายคืน (REQ-06)
--- โค้ด: api/modules/refunds/repository.js บรรทัด 61  ฟังก์ชัน payout()
+-- โค้ด: api/modules/refunds/repository.js บรรทัด 62  ฟังก์ชัน payout()
 -- ค้น: BR-61  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- INSERT INTO Payment  -- เพิ่มแถวการจ่ายเงินออก
@@ -822,13 +822,13 @@ SELECT payment_id, related_payment_id, booking_id, transaction_type, direction, 
 
 -- ----------------------------------------------------------------------
 -- BR-62 ปุ่ม No-show ของต้อนรับ (REQ-07)
--- โค้ด: api/modules/stays/repository.js บรรทัด 151  ฟังก์ชัน noShow()
+-- โค้ด: api/modules/stays/repository.js บรรทัด 153  ฟังก์ชัน noShow()
 -- ค้น: BR-62  (เปิดปุ่ม ab)
 -- ใช้ query เดียวกับ BR-57 ด้านบน
 
 -- ----------------------------------------------------------------------
 -- BR-65 หน้างานแม่บ้าน (REQ-10)
--- โค้ด: api/modules/room-operations/repository.js บรรทัด 27  ฟังก์ชัน cleaning()
+-- โค้ด: api/modules/room-operations/repository.js บรรทัด 28  ฟังก์ชัน cleaning()
 -- ค้น: BR-65  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- INSERT INTO RoomEvent (room_id, booking_room_id, event_type, status, employee_id, related_event_id, started_at) VALUES (@room_id, @booking_room_id, 'CLEANING_STARTED', 'STARTED', @employee_id, @event_id, CURRENT_TIMESTAMP);
@@ -837,7 +837,7 @@ SELECT room_event_id, room_id, event_type, status, employee_id, related_event_id
 
 -- ----------------------------------------------------------------------
 -- BR-66 ฟอร์มแนบรูปของแม่บ้าน (REQ-10)
--- โค้ด: api/modules/room-operations/repository.js บรรทัด 47  ฟังก์ชัน reportDamage()
+-- โค้ด: api/modules/room-operations/repository.js บรรทัด 48  ฟังก์ชัน reportDamage()
 -- ค้น: BR-66  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- INSERT INTO RoomEvent (room_id, event_type, status, employee_id, item, description, photo_reference) VALUES (@room_id, 'DAMAGE_REPORTED', 'REPORTED', @employee_id, @item, @description, @photo_reference);
@@ -846,7 +846,7 @@ SELECT room_event_id, room_id, item, description, photo_reference, status, emplo
 
 -- ----------------------------------------------------------------------
 -- BR-67 ปุ่มปิดห้องของบริหาร (REQ-10)
--- โค้ด: api/modules/room-operations/repository.js บรรทัด 80  ฟังก์ชัน closeRoom()
+-- โค้ด: api/modules/room-operations/repository.js บรรทัด 81  ฟังก์ชัน closeRoom()
 -- ค้น: BR-67  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- INSERT INTO RoomEvent (room_id, event_type, status, employee_id, reason, effective_from, effective_to) VALUES (@room_id, 'ROOM_CLOSED', 'ACTIVE', @employee_id, @reason, COALESCE(@effective_from, CURRENT_TIMESTAMP), @effective_to);
@@ -855,7 +855,7 @@ SELECT e.room_event_id, e.room_id, r.current_status, e.status, e.reason, e.effec
 
 -- ----------------------------------------------------------------------
 -- BR-68 ปุ่มเปิดห้องของบริหาร (REQ-10)
--- โค้ด: api/modules/room-operations/repository.js บรรทัด 96  ฟังก์ชัน reopen()
+-- โค้ด: api/modules/room-operations/repository.js บรรทัด 97  ฟังก์ชัน reopen()
 -- ค้น: BR-68  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- INSERT INTO RoomEvent (room_id, event_type, status, employee_id, related_event_id, reason, effective_from) VALUES (@room_id, 'ROOM_REOPENED', 'ACTIVE', @employee_id, @event_id, @reason, CURRENT_TIMESTAMP);
@@ -864,7 +864,7 @@ SELECT e.room_event_id, e.room_id, r.current_status, e.related_event_id, e.reaso
 
 -- ----------------------------------------------------------------------
 -- BR-69 ประวัติรายห้อง (REQ-10)
--- โค้ด: api/modules/room-operations/repository.js บรรทัด 107  ฟังก์ชัน history()
+-- โค้ด: api/modules/room-operations/repository.js บรรทัด 108  ฟังก์ชัน history()
 -- ค้น: BR-69  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 SELECT room_event_id AS id, event_type AS eventType, status, employee_id AS employeeId,  -- ดึงเหตุการณ์: รหัส ประเภท สถานะ พนักงาน
@@ -875,7 +875,7 @@ ORDER BY created_at DESC, room_event_id DESC LIMIT 20 OFFSET 0;
 
 -- ----------------------------------------------------------------------
 -- BR-70 ฟอร์มรีวิวหลัง Check-out (REQ-11)
--- โค้ด: api/modules/reviews/repository.js บรรทัด 20  ฟังก์ชัน create()
+-- โค้ด: api/modules/reviews/repository.js บรรทัด 21  ฟังก์ชัน create()
 -- ค้น: BR-70  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- INSERT INTO Review (booking_id,rating,content,status) VALUES (@booking_id,@rating,@content,'PUBLISHED');
@@ -884,14 +884,14 @@ SELECT review_id, booking_id, rating, content, status, created_at FROM Review OR
 
 -- ----------------------------------------------------------------------
 -- BR-71 ระบบตรวจสิทธิ์รีวิว (REQ-11)
--- โค้ด: api/modules/reviews/repository.js บรรทัด 15  ฟังก์ชัน create()
+-- โค้ด: api/modules/reviews/repository.js บรรทัด 16  ฟังก์ชัน create()
 -- ค้น: BR-71  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 SELECT booking_id AS id,status FROM Booking WHERE booking_id=9 AND customer_id=11 FOR UPDATE;
 
 -- ----------------------------------------------------------------------
 -- BR-72 ปุ่มซ่อนรีวิวของ Superadmin (REQ-11)
--- โค้ด: api/modules/reviews/repository.js บรรทัด 31  ฟังก์ชัน hide()
+-- โค้ด: api/modules/reviews/repository.js บรรทัด 32  ฟังก์ชัน hide()
 -- ค้น: BR-72  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- UPDATE Review SET status='HIDDEN',hidden_by=@employee_id,hidden_at=CURRENT_TIMESTAMP,hidden_reason=@reason WHERE review_id=@id;
@@ -900,7 +900,7 @@ SELECT review_id, booking_id, status, hidden_by, hidden_at, hidden_reason FROM R
 
 -- ----------------------------------------------------------------------
 -- BR-73 หน้าจัดการสถานที่ท่องเที่ยวของพนักงาน (REQ-11)
--- โค้ด: api/modules/promotions/repository.js บรรทัด 50  ฟังก์ชัน listManageableAttractions()
+-- โค้ด: api/modules/promotions/repository.js บรรทัด 51  ฟังก์ชัน listManageableAttractions()
 -- ค้น: BR-73  (เปิดปุ่ม ab)
 -- [SELECT รันได้]
 -- SQL ส่วนต้นของสถานที่/ทริป
@@ -912,7 +912,7 @@ FROM Service  -- ใช้ SQL ส่วนต้นของสถานที�
 
 -- ----------------------------------------------------------------------
 -- BR-74 หน้าต่างแชทในเว็บ (REQ-11)
--- โค้ด: api/modules/chat/repository.js บรรทัด 44  ฟังก์ชัน send()
+-- โค้ด: api/modules/chat/repository.js บรรทัด 35  ฟังก์ชัน send()
 -- ค้น: BR-74  (เปิดปุ่ม ab)
 -- [คำสั่งแก้ข้อมูล] อย่ารัน (ค่า @... ระบบส่งมาตอนกดบนเว็บ) → โชว์โค้ด แล้วกดบนเว็บ
 -- INSERT INTO ChatMessage (customer_id, sender_type, sender_employee_id, message_text) VALUES (@customer_id, @sender_type, @employee_id, @message);

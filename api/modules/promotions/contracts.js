@@ -4,8 +4,7 @@
  * ลำดับการทำงาน: รับข้อมูลดิบ → validate/normalize → คืนข้อมูลที่ service ใช้ได้
  */
 
-import { ApiError } from "../../middleware/errors.js";
-import { requireObject, requireString } from "../../middleware/validation.js";
+import { requireObject, requireString, invalid, integer } from "../../middleware/validation.js";
 
 export function promotionInput(body) {
   const value = requireObject(body);
@@ -73,11 +72,6 @@ function decimal(value, field, minimum, maximum) {
   return number.toFixed(2);
 }
 
-function integer(value, field, minimum, maximum) {
-  if (!Number.isSafeInteger(value) || value < minimum || value > maximum) invalid(field);
-  return value;
-}
-
 function timestamp(value, field) {
   if (value === null || value === undefined || value === "") return null;
   if (typeof value !== "string" || Number.isNaN(Date.parse(value))) invalid(field);
@@ -92,8 +86,4 @@ function optionalString(value, field, max) {
 function boolean(value, field) {
   if (typeof value !== "boolean") invalid(field);
   return value;
-}
-
-function invalid(field) {
-  throw new ApiError(400, "VALIDATION_ERROR", "Request validation failed", { fields: { [field]: "Invalid value" } });
 }

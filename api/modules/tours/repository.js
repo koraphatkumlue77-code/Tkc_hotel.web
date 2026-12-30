@@ -2,6 +2,8 @@ import { ApiError } from "../../middleware/errors.js";  // นำเข้าค
 import { writeAudit } from "../auth/repository.js";  // นำเข้าฟังก์ชันบันทึก AuditLog
 import { centsToDecimal, decimalToCents } from "../bookings/money.js";  // นำเข้าตัวแปลงเงิน สตางค์ ↔ ทศนิยม
 import { randomUUID } from "node:crypto";  // นำเข้าตัวสร้างรหัสสุ่ม UUID (ใช้ทำรหัสผู้เข้าร่วมทัวร์)
+import { inTransaction } from "../../db.js";  // ตัวช่วย transaction กลาง (begin → commit/rollback → คืน connection)
+import { normalizeTime } from "../../time.js";  // วันที่/เวลาแบบไทย ใช้ร่วมกันทุกโมดูล
 
 export class ToursRepository {  // คลาสจัดการรอบทัวร์และการจองทัวร์ (ตาราง TourRound, TourReservation)
   constructor(pool) { this.pool = pool; }  // รับ connection pool แล้วเก็บไว้
@@ -209,11 +211,15 @@ export class ToursRepository {  // คลาสจัดการรอบทั
     });  // จบ transaction
   }  // จบ method cancel
 
-  async #transaction(work) {  // ตัวช่วย transaction (private)
-    const connection = await this.pool.getConnection();  // ขอ connection จาก pool
-    try { await connection.beginTransaction(); const result = await work(connection); await connection.commit(); return result; }  // เริ่ม → ทำงาน → commit → ส่งผลกลับ
-    catch (error) { await connection.rollback(); if (error?.code === "ER_DUP_ENTRY") throw new ApiError(409, "TOUR_CONFLICT", "Tour record already exists"); throw error; }  // ถ้า error: rollback ถ้าข้อมูลซ้ำ → 409 ไม่งั้นส่ง error ต่อ
-    finally { connection.release(); }  // คืน connection เสมอ
+  // ใช้ transaction กลางจาก db.js แล้วแปลง error ของ MySQL เป็น ApiError ที่หน้าเว็บเข้าใจ
+  // ต้องคง await ไว้หน้า inTransaction ไม่งั้น catch ด้านล่างจะไม่ทำงาน
+  async #transaction(work) {
+    try {
+      return await inTransaction(this.pool, work);
+    } catch (error) {
+      if (error?.code === "ER_DUP_ENTRY") throw new ApiError(409, "TOUR_CONFLICT", "Tour record already exists");
+      throw error;  // error อื่นส่งต่อ
+    }
   }  // จบ #transaction
 }  // จบคลาส ToursRepository
 
@@ -238,8 +244,3 @@ function dateRange(from, to) {  // สร้างรายการวันท
   }  // จบวนลูป
   return dates;  // ส่งรายการวันที่กลับ
 }  // จบ dateRange
-
-function normalizeTime(value) {  // ทำให้เวลาเป็นรูปแบบ HH:MM:SS
-  const text = String(value);  // แปลงเป็นข้อความ
-  return text.length === 5 ? `${text}:00` : text;  // ถ้าเป็น HH:MM ให้เติม :00
-}  // จบ normalizeTime

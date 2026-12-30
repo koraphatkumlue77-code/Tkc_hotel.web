@@ -1,6 +1,8 @@
 import { ApiError } from "../../middleware/errors.js";  // นำเข้าคลาส error ที่มีรหัส HTTP
 import { writeAudit } from "../auth/repository.js";  // นำเข้าฟังก์ชันบันทึก AuditLog
 import { centsToDecimal, decimalToCents } from "../bookings/money.js";  // นำเข้าตัวแปลงเงิน สตางค์ ↔ ทศนิยม
+import { inTransaction } from "../../db.js";  // ตัวช่วย transaction กลาง (begin → commit/rollback → คืน connection)
+import { bangkokDate } from "../../time.js";  // วันที่/เวลาแบบไทย ใช้ร่วมกันทุกโมดูล
 
 export class StaysRepository {  // คลาสจัดการการเข้าพัก: จัดห้อง เช็คอิน เช็คเอาต์ No-show และย้ายห้องฉุกเฉิน
   constructor(pool) {  // รับ connection pool
@@ -47,7 +49,7 @@ export class StaysRepository {  // คลาสจัดการการเข
   }  // จบ method listAvailableRooms
 
   async assign(bookingId, input, principal) {  // จัดห้องจริงให้ห้องที่จอง (หรือเปลี่ยนห้องก่อนเช็คอิน)
-    return this.#transaction(async (connection) => {  // ทำงานใน transaction
+    return inTransaction(this.pool, async (connection) => {  // ทำงานใน transaction
       const booking = await lockBooking(connection, bookingId);  // ล็อกการจอง
       ensureAssignmentRole(booking, principal);  // ตรวจสิทธิ์ (การจองออนไลน์ Reception จัดได้เฉพาะวันเช็คอิน)
       if (!["CONFIRMED", "LATE_ARRIVAL"].includes(booking.status)) stateError("Booking cannot be assigned in its current state");  // จัดห้องได้เฉพาะยืนยันแล้วหรือแจ้งมาสาย
@@ -93,10 +95,10 @@ export class StaysRepository {  // คลาสจัดการการเข
   }  // จบ method assign
 
   async checkIn(bookingId, principal) {  // เช็คอินแขก
-    return this.#transaction(async (connection) => {  // ทำงานใน transaction
+    return inTransaction(this.pool, async (connection) => {  // ทำงานใน transaction
       const booking = await lockBooking(connection, bookingId);  // ล็อกการจอง
       if (!["CONFIRMED", "LATE_ARRIVAL"].includes(booking.status)) stateError("Booking cannot be checked in");  // เช็คอินได้เฉพาะยืนยันแล้วหรือแจ้งมาสาย
-      const today = bangkokDate(new Date());  // วันนี้ตามเวลาไทย
+      const today = bangkokDate();  // วันนี้ตามเวลาไทย
       if (today < booking.checkIn || today >= booking.checkOut) {  // ถ้าวันนี้ไม่อยู่ในช่วงเข้าพัก
         throw new ApiError(409, "CHECK_IN_DATE_INVALID", "Check-in is outside the booked stay");  // ตอบ 409
       }  // จบเงื่อนไข
@@ -131,10 +133,10 @@ export class StaysRepository {  // คลาสจัดการการเข
   }  // จบ method checkIn
 
   async noShow(bookingId, input, principal) {  // บันทึกว่าแขกไม่มาเข้าพัก (No-show)
-    return this.#transaction(async (connection) => {  // ทำงานใน transaction
+    return inTransaction(this.pool, async (connection) => {  // ทำงานใน transaction
       const booking = await lockBooking(connection, bookingId);  // ล็อกการจอง
       if (!["CONFIRMED", "LATE_ARRIVAL"].includes(booking.status)) stateError("Booking cannot be marked No-show");  // ทำได้เฉพาะยืนยันแล้วหรือแจ้งมาสาย
-      if (bangkokDate(new Date()) < booking.checkIn) {  // ถ้ายังไม่ถึงวันเช็คอิน
+      if (bangkokDate() < booking.checkIn) {  // ถ้ายังไม่ถึงวันเช็คอิน
         throw new ApiError(409, "NO_SHOW_TOO_EARLY", "No-show cannot be recorded before arrival day");  // ตอบ 409 ยังเร็วเกินไป
       }  // จบเงื่อนไข
       if (booking.status === "LATE_ARRIVAL" && booking.expectedArrivalAt  // ถ้าแจ้งมาสายและมีเวลาที่จะมา
@@ -164,7 +166,7 @@ export class StaysRepository {  // คลาสจัดการการเข
   }  // จบ method noShow
 
   async requestEmergencyMove(bookingId, input, principal) {  // ขอย้ายห้องฉุกเฉิน (ต้องรออนุมัติ)
-    return this.#transaction(async (connection) => {  // ทำงานใน transaction
+    return inTransaction(this.pool, async (connection) => {  // ทำงานใน transaction
       const booking = await lockBooking(connection, bookingId);  // ล็อกการจอง
       if (booking.status !== "CHECKED_IN") stateError("Emergency moves require a checked-in booking");  // ต้องเป็นแขกที่เช็คอินแล้ว
       const bookingRoom = await lockBookingRoom(connection, bookingId, input.bookingRoomId);  // ล็อกห้องที่จอง
@@ -196,7 +198,7 @@ export class StaysRepository {  // คลาสจัดการการเข
   }  // จบ method requestEmergencyMove
 
   async decideEmergencyMove(assignmentId, decision, input, principal) {  // อนุมัติหรือปฏิเสธการย้ายห้องฉุกเฉิน
-    return this.#transaction(async (connection) => {  // ทำงานใน transaction
+    return inTransaction(this.pool, async (connection) => {  // ทำงานใน transaction
       const [rows] = await connection.execute(`  -- อ่านคำขอย้ายห้อง
         SELECT ra.assignment_id AS id, ra.booking_room_id AS bookingRoomId,  -- รหัส และห้องที่จอง
                ra.room_id AS roomId, ra.reason,  -- ห้องปลายทาง และเหตุผล
@@ -265,7 +267,7 @@ export class StaysRepository {  // คลาสจัดการการเข
   }  // จบ method decideEmergencyMove
 
   async checkOut(bookingId, principal) {  // เช็คเอาต์แขก
-    return this.#transaction(async (connection) => {  // ทำงานใน transaction
+    return inTransaction(this.pool, async (connection) => {  // ทำงานใน transaction
       const booking = await lockBooking(connection, bookingId);  // ล็อกการจอง
       if (booking.status !== "CHECKED_IN") stateError("Only a checked-in booking can check out");  // ต้องเป็นแขกที่เช็คอินแล้ว
       const [[payment]] = await connection.execute(`  -- รวมยอดเงินที่จ่ายแล้วของการจองนี้
@@ -314,21 +316,6 @@ export class StaysRepository {  // คลาสจัดการการเข
       return response;  // ส่งผลกลับ
     });  // จบ transaction
   }  // จบ method checkOut
-
-  async #transaction(work) {  // ตัวช่วย transaction
-    const connection = await this.pool.getConnection();  // ขอ connection จาก pool
-    try {  // เริ่มส่วนที่อาจเกิด error
-      await connection.beginTransaction();  // เริ่ม transaction
-      const result = await work(connection);  // รันงาน
-      await connection.commit();  // ยืนยัน
-      return result;  // ส่งผลกลับ
-    } catch (error) {  // ถ้าเกิด error
-      await connection.rollback();  // ยกเลิก transaction
-      throw error;  // ส่ง error ต่อ
-    } finally {  // ทำเสมอ
-      connection.release();  // คืน connection
-    }
-  }  // จบ #transaction
 }  // จบคลาส StaysRepository
 
 async function lockBooking(connection, bookingId) {  // อ่านการจองพร้อมล็อก
@@ -445,7 +432,7 @@ async function queueCleaning(connection, roomId, bookingRoomId, employeeId, reas
 
 function ensureAssignmentRole(booking, principal) {  // ตรวจสิทธิ์จัดห้อง
   if (booking.channel !== "ONLINE" || principal.role === "superadmin") return;  // จองหน้าเคาน์เตอร์ หรือ superadmin จัดห้องได้เสมอ
-  const today = bangkokDate(new Date());  // วันนี้ตามเวลาไทย
+  const today = bangkokDate();  // วันนี้ตามเวลาไทย
   if (principal.role !== "reception" || today < booking.checkIn || today >= booking.checkOut) {  // ต้องเป็น reception และวันนี้อยู่ในช่วงเข้าพัก (ครอบคลุมแขกมาสาย)
     throw new ApiError(403, "ROLE_FORBIDDEN", "Reception can assign an online booking only during its stay dates");  // ตอบ 403
   }  // จบเงื่อนไข
@@ -471,9 +458,3 @@ function assignmentResponse(assignment, booking, room, replayed) {  // สร้
     effectiveTo: assignment.effectiveTo, replayed  // สิ้นสุด และเป็นการทำซ้ำหรือไม่
   };  // จบ object
 }  // จบ assignmentResponse
-
-function bangkokDate(value) {  // แปลงเวลาเป็นวันที่ตามเวลาไทย (YYYY-MM-DD)
-  return new Intl.DateTimeFormat("en-CA", {  // สร้างตัวจัดรูปแบบ
-    timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit"  // เวลาไทย ปี/เดือน/วัน เป็นตัวเลข
-  }).format(value);  // จัดรูปแบบค่าที่ส่งมา
-}  // จบ bangkokDate

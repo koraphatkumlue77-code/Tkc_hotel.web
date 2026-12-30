@@ -1,6 +1,21 @@
 import { ApiError } from "../../middleware/errors.js";  // นำเข้าคลาส error ที่มีรหัส HTTP
 import { writeAudit } from "../auth/repository.js";  // นำเข้าฟังก์ชันบันทึก AuditLog
 import { centsToDecimal, decimalToCents, percentageOfCents } from "../bookings/money.js";  // นำเข้าตัวแปลงเงิน และตัวคิดเปอร์เซ็นต์ของเงิน
+import { inTransaction } from "../../db.js";  // ตัวช่วย transaction กลาง (begin → commit/rollback → คืน connection)
+import { bangkokDate } from "../../time.js";  // วันที่/เวลาแบบไทย ใช้ร่วมกันทุกโมดูล
+
+// transaction สำหรับงานที่ใช้ idempotency key (กันกดส่งซ้ำแล้วตัดเงินสองรอบ)
+// ถ้าสองคำขอใช้ key เดียวกันพร้อมกัน ฐานข้อมูลจะรับแค่รายการแรก รายการหลังได้ 409
+async function idempotentTransaction(pool, work) {
+  try {
+    return await inTransaction(pool, work);
+  } catch (error) {
+    if (error?.code === "ER_DUP_ENTRY") {
+      throw new ApiError(409, "IDEMPOTENCY_CONFLICT", "Idempotency key was already used");
+    }
+    throw error;
+  }
+}
 
 export class PaymentsRepository {  // คลาสจัดการการชำระเงิน (ตาราง Payment) — ลูกค้าส่งสลิป บัญชีตรวจ รับเงินหน้าเคาน์เตอร์ ปิดยอดตอนเช็คเอาต์
   constructor(pool) {  // รับ connection pool
@@ -8,9 +23,7 @@ export class PaymentsRepository {  // คลาสจัดการการช
   }  // จบ constructor
 
   async submitInitialProof({ bookingId, customerId, idempotencyKey, proofReference }) {  // ลูกค้าส่งหลักฐานการโอนเงินครั้งแรก
-    const connection = await this.pool.getConnection();  // ขอ connection จาก pool
-    try {  // เริ่มส่วนที่อาจเกิด error
-      await connection.beginTransaction();  // เริ่ม transaction
+    return idempotentTransaction(this.pool, async (connection) => {  // ทุก query ข้างในสำเร็จพร้อมกัน หรือถูกยกเลิกทั้งหมด
       const typeIds = await bookingTypeIds(connection, bookingId, customerId);  // หาประเภทห้องทั้งหมดในการจองนี้
       if (typeIds.length === 0) throw notFound();  // ไม่พบ (ไม่ใช่การจองของลูกค้าคนนี้) → 404
       await lockInventory(connection, typeIds);  // ล็อกประเภทห้องตามลำดับ (กัน deadlock กับการจองอื่น)
@@ -29,7 +42,7 @@ export class PaymentsRepository {  // คลาสจัดการการช
       if (replayRows[0]) {  // ถ้าเคยส่งด้วย key นี้แล้ว
         const replay = paymentRecord(replayRows[0]);  // แปลงข้อมูลเดิม
         validateReplay(replay, { bookingId, relatedPaymentId: null, ...expected });  // ตรวจว่าข้อมูลตรงกับครั้งก่อน ไม่งั้น error
-        await connection.commit();  // ยืนยัน transaction
+        // return ตรงนี้ = จบ transaction แบบสำเร็จ (ตัวช่วยจะ commit ให้)
         return { payment: replay, replayed: true };  // ส่งผลเดิมกลับ (ไม่สร้างซ้ำ)
       }  // จบกรณีส่งซ้ำ
 
@@ -74,23 +87,12 @@ export class PaymentsRepository {  // คลาสจัดการการช
         before: { status: booking.status },  // สถานะก่อน
         after: { status: "PAYMENT_REVIEW", paymentId: payment.id }  // สถานะหลัง
       });  // จบ writeAudit
-      await connection.commit();  // ยืนยัน transaction
       return { payment, replayed: false };  // ส่งผลกลับ
-    } catch (error) {  // ถ้าเกิด error
-      await connection.rollback();  // ยกเลิก transaction
-      if (error?.code === "ER_DUP_ENTRY") {  // ถ้า key ซ้ำ (UNIQUE)
-        throw new ApiError(409, "IDEMPOTENCY_CONFLICT", "Idempotency key was already used");  // ตอบ 409
-      }  // จบเงื่อนไข
-      throw error;  // error อื่นส่งต่อ
-    } finally {  // ทำเสมอ
-      connection.release();  // คืน connection
-    }
+    });  // จบ transaction
   }  // จบ method submitInitialProof
 
   async resubmitProof({ bookingId, customerId, idempotencyKey, proofReference }) {  // ลูกค้าส่งหลักฐานใหม่หลังถูกปฏิเสธ
-    const connection = await this.pool.getConnection();  // ขอ connection จาก pool
-    try {  // เริ่มส่วนที่อาจเกิด error
-      await connection.beginTransaction();  // เริ่ม transaction
+    return idempotentTransaction(this.pool, async (connection) => {  // ทุก query ข้างในสำเร็จพร้อมกัน หรือถูกยกเลิกทั้งหมด
       const typeIds = await bookingTypeIds(connection, bookingId, customerId);  // หาประเภทห้องในการจอง
       if (typeIds.length === 0) throw notFound();  // ไม่พบ → 404
       await lockInventory(connection, typeIds);  // ล็อกประเภทห้อง
@@ -122,7 +124,7 @@ export class PaymentsRepository {  // คลาสจัดการการช
           relatedPaymentId: Number(rejected.id),  // อ้างอิงรายการที่ถูกปฏิเสธเดียวกัน
           ...expected  // ประเภทและยอดเดียวกัน
         });  // จบการตรวจ
-        await connection.commit();  // ยืนยัน transaction
+        // return ตรงนี้ = จบ transaction แบบสำเร็จ (ตัวช่วยจะ commit ให้)
         return { payment: replay, replayed: true };  // ส่งผลเดิมกลับ
       }  // จบกรณีส่งซ้ำ
       if (booking.status !== "PENDING_PAYMENT") {  // การจองต้องรอชำระ
@@ -174,17 +176,8 @@ export class PaymentsRepository {  // คลาสจัดการการช
         before: { status: booking.status },  // สถานะก่อน
         after: { status: "PAYMENT_REVIEW", paymentId: payment.id }  // สถานะหลัง
       });  // จบ writeAudit
-      await connection.commit();  // ยืนยัน transaction
       return { payment, replayed: false };  // ส่งผลกลับ
-    } catch (error) {  // ถ้าเกิด error
-      await connection.rollback();  // ยกเลิก transaction
-      if (error?.code === "ER_DUP_ENTRY") {  // ถ้า key ซ้ำ
-        throw new ApiError(409, "IDEMPOTENCY_CONFLICT", "Idempotency key was already used");  // ตอบ 409
-      }  // จบเงื่อนไข
-      throw error;  // error อื่นส่งต่อ
-    } finally {  // ทำเสมอ
-      connection.release();  // คืน connection
-    }
+    });  // จบ transaction
   }  // จบ method resubmitProof
 
   async listAccounting({ page, limit, status }) {  // รายการการชำระทั้งหมดสำหรับฝ่ายบัญชี (กรองตามสถานะได้)
@@ -226,9 +219,7 @@ export class PaymentsRepository {  // คลาสจัดการการช
   }  // จบ method getProofAccess
 
   async decide({ paymentId, employeeId, decision, reason }) {  // ฝ่ายบัญชีตรวจหลักฐาน: VERIFIED (ผ่าน) หรือ REJECTED (ไม่ผ่าน)
-    const connection = await this.pool.getConnection();  // ขอ connection จาก pool
-    try {  // เริ่มส่วนที่อาจเกิด error
-      await connection.beginTransaction();  // เริ่ม transaction
+    return inTransaction(this.pool, async (connection) => {  // ทุก query ข้างในสำเร็จพร้อมกัน หรือถูกยกเลิกทั้งหมด
       const [references] = await connection.execute(  // หาการจองของการชำระนี้ก่อน (ยังไม่ล็อก)
         "SELECT booking_id AS bookingId FROM Payment WHERE payment_id = ? LIMIT 1",  // SQL หา booking_id จากรหัสการชำระ
         [paymentId]  // ค่าที่แทน ?
@@ -249,7 +240,7 @@ export class PaymentsRepository {  // คลาสจัดการการช
       const payment = paymentRows[0];  // แถวการชำระ
       if (!payment) throw new ApiError(404, "PAYMENT_NOT_FOUND", "Payment was not found");  // ไม่พบ → 404
       if (payment.status === decision) {  // ถ้าตัดสินแบบเดียวกันไปแล้ว
-        await connection.commit();  // ยืนยัน transaction
+        // return ตรงนี้ = จบ transaction แบบสำเร็จ (ตัวช่วยจะ commit ให้)
         return {  // ส่งผลเดิมกลับ
           data: decisionResponse(paymentId, bookingId, payment, booking),  // ข้อมูลผลการตัดสิน
           replayed: true  // เป็นการทำซ้ำ
@@ -337,23 +328,15 @@ export class PaymentsRepository {  // คลาสจัดการการช
           reason  // เหตุผล
         });  // จบ writeAudit
       }  // จบ if/else
-      await connection.commit();  // ยืนยัน transaction
       return {  // ส่งผลกลับ
         data: decisionResponse(paymentId, bookingId, afterPayment, afterBooking),  // ข้อมูลผลการตัดสิน
         replayed: false  // ไม่ใช่การทำซ้ำ
       };  // จบ object
-    } catch (error) {  // ถ้าเกิด error
-      await connection.rollback();  // ยกเลิก transaction
-      throw error;  // ส่ง error ต่อ
-    } finally {  // ทำเสมอ
-      connection.release();  // คืน connection
-    }
+    });  // จบ transaction
   }  // จบ method decide
 
   async recordReceipt({ bookingId, employeeId, amount, method, idempotencyKey }) {  // พนักงานรับเงินที่เคาน์เตอร์ (เงินสด/บัตร)
-    const connection = await this.pool.getConnection();  // ขอ connection จาก pool
-    try {  // เริ่มส่วนที่อาจเกิด error
-      await connection.beginTransaction();  // เริ่ม transaction
+    return idempotentTransaction(this.pool, async (connection) => {  // ทุก query ข้างในสำเร็จพร้อมกัน หรือถูกยกเลิกทั้งหมด
       const [bookingRows] = await connection.execute(`  -- อ่านการจอง
         SELECT booking_id AS id, status, channel,  -- รหัส สถานะ ช่องทาง
                CAST(total_snapshot AS CHAR) AS total  -- ยอดรวม
@@ -377,7 +360,7 @@ export class PaymentsRepository {  // คลาสจัดการการช
             || !["BALANCE", "FULL_PAYMENT"].includes(replay.transactionType)) {  // หรือประเภทไม่ใช่ยอดคงเหลือ/จ่ายเต็ม
           throw new ApiError(409, "IDEMPOTENCY_CONFLICT", "Idempotency key was used for different payment input");  // ตอบ 409 key ถูกใช้กับข้อมูลอื่น
         }  // จบเงื่อนไข
-        await connection.commit();  // ยืนยัน transaction
+        // return ตรงนี้ = จบ transaction แบบสำเร็จ (ตัวช่วยจะ commit ให้)
         return { payment: replay, replayed: true };  // ส่งผลเดิมกลับ
       }  // จบกรณีซ้ำ
       if (!["CONFIRMED", "LATE_ARRIVAL", "CHECKED_IN"].includes(booking.status)) {  // รับเงินได้เฉพาะยืนยันแล้ว แจ้งมาสาย หรือเช็คอินแล้ว
@@ -416,17 +399,8 @@ export class PaymentsRepository {  // คลาสจัดการการช
         actor: { type: "employee", id: employeeId },  // พนักงาน
         after: payment  // ข้อมูล
       });  // จบ writeAudit
-      await connection.commit();  // ยืนยัน transaction
       return { payment, replayed: false };  // ส่งผลกลับ
-    } catch (error) {  // ถ้าเกิด error
-      await connection.rollback();  // ยกเลิก transaction
-      if (error?.code === "ER_DUP_ENTRY") {  // ถ้า key ซ้ำ
-        throw new ApiError(409, "IDEMPOTENCY_CONFLICT", "Idempotency key was already used");  // ตอบ 409
-      }  // จบเงื่อนไข
-      throw error;  // error อื่นส่งต่อ
-    } finally {  // ทำเสมอ
-      connection.release();  // คืน connection
-    }
+    });  // จบ transaction
   }  // จบ method recordReceipt
 
   async previewSettlement({ bookingCode, action }) {  // ดูยอดก่อนเช็คอิน/เช็คเอาต์ จากรหัสการจอง
@@ -454,9 +428,7 @@ export class PaymentsRepository {  // คลาสจัดการการช
   }  // จบ method previewSettlement
 
   async settleStay({ bookingId, action, employeeId, method, reference, idempotencyKey, proofReference }) {  // ปิดยอดตอนเช็คอิน/เช็คเอาต์ (รับเงินที่ค้าง)
-    const connection = await this.pool.getConnection();  // ขอ connection จาก pool
-    try {  // เริ่มส่วนที่อาจเกิด error
-      await connection.beginTransaction();  // เริ่ม transaction
+    return idempotentTransaction(this.pool, async (connection) => {  // ทุก query ข้างในสำเร็จพร้อมกัน หรือถูกยกเลิกทั้งหมด
       const [bookingRows] = await connection.execute(`${settlementSelect()}  -- อ่านการจองด้วย SQL ส่วนต้นสำหรับปิดยอด
         WHERE b.booking_id = ? FOR UPDATE`, [bookingId]);  // ตามรหัส และล็อก
       if (!bookingRows[0]) throw new ApiError(404, "BOOKING_NOT_FOUND", "Booking was not found");  // ไม่พบ → 404
@@ -473,13 +445,13 @@ export class PaymentsRepository {  // คลาสจัดการการช
             || Number(stored.data?.booking?.id) !== bookingId) {  // หรือการจองไม่ตรง
           throw new ApiError(409, "IDEMPOTENCY_CONFLICT", "Idempotency key was used for different settlement input");  // ตอบ 409 key ถูกใช้กับข้อมูลอื่น
         }  // จบเงื่อนไข
-        await connection.commit();  // ยืนยัน transaction
+        // return ตรงนี้ = จบ transaction แบบสำเร็จ (ตัวช่วยจะ commit ให้)
         return { data: stored.data, replayed: true };  // ส่งผลเดิมกลับ
       }  // จบกรณีซ้ำ
 
       validateSettlementState(booking, action);  // ตรวจว่าสถานะการจองทำ action นี้ได้
       if (action === "CHECK_IN") {  // ถ้าเป็นการเช็คอิน
-        const today = bangkokDate(new Date());  // วันนี้ตามเวลาไทย
+        const today = bangkokDate();  // วันนี้ตามเวลาไทย
         if (today < booking.checkIn || today >= booking.checkOut) {  // ต้องอยู่ในช่วงเข้าพัก
           throw new ApiError(409, "CHECK_IN_DATE_INVALID", "Check-in is outside the booked stay");  // ไม่งั้นตอบ 409
         }  // จบเงื่อนไข
@@ -562,19 +534,11 @@ export class PaymentsRepository {  // คลาสจัดการการช
         actor: { type: "employee", id: employeeId },  // พนักงาน
         before: { status: booking.status }, after: data  // สถานะก่อน และผลลัพธ์
       });  // จบ writeAudit
-      await connection.commit();  // ยืนยัน transaction
       return { data, replayed: false };  // ส่งผลกลับ
-    } catch (error) {  // ถ้าเกิด error
-      await connection.rollback();  // ยกเลิก transaction
-      if (error?.code === "ER_DUP_ENTRY") {  // ถ้า key ซ้ำ
-        throw new ApiError(409, "IDEMPOTENCY_CONFLICT", "Idempotency key was already used");  // ตอบ 409
-      }  // จบเงื่อนไข
-      throw error;  // error อื่นส่งต่อ
-    } finally {  // ทำเสมอ
-      connection.release();  // คืน connection
-    }
+    });  // จบ transaction
   }  // จบ method settleStay
 
+  // ตั้งใจไม่ใช้ inTransaction: ต้องสลับ time zone ของ connection แล้วคืนค่าเดิมก่อนส่งกลับ pool
   async financialSummary({ from, to }) {  // สรุปการเงินตามช่วงวันที่
     const connection = await this.pool.getConnection();  // ขอ connection จาก pool
     let previousTimeZone;  // เก็บ time zone เดิมไว้คืนค่าภายหลัง
@@ -721,12 +685,6 @@ function roomRecord(row) {  // แปลงแถวห้องที่จอ�
     status: row.status  // สถานะห้อง
   };  // จบ object
 }  // จบ roomRecord
-
-function bangkokDate(value) {  // แปลงเวลาเป็นวันที่ตามเวลาไทย
-  return new Intl.DateTimeFormat("en-CA", {  // สร้างตัวจัดรูปแบบ
-    timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit"  // เวลาไทย ปี/เดือน/วัน
-  }).format(value);  // จัดรูปแบบ
-}  // จบ bangkokDate
 
 function receiptRecord(row, totalCents, paidCents) {  // แปลงแถวการรับเงิน
   return {  // ส่ง object กลับ

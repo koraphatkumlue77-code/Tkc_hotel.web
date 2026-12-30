@@ -1,6 +1,8 @@
 import { ApiError } from "../../middleware/errors.js";  // นำเข้าคลาส error ที่มีรหัส HTTP
 import { writeAudit } from "../auth/repository.js";  // นำเข้าฟังก์ชันบันทึก AuditLog
 import { centsToDecimal, decimalToCents } from "../bookings/money.js";  // นำเข้าตัวแปลงเงิน สตางค์ ↔ ทศนิยม
+import { inTransaction } from "../../db.js";  // ตัวช่วย transaction กลาง (begin → commit/rollback → คืน connection)
+import { normalizeTime } from "../../time.js";  // วันที่/เวลาแบบไทย ใช้ร่วมกันทุกโมดูล
 
 export class ServicesRepository {  // คลาสจัดการบริการเสริม (อาหารเช้า ฟิตเนส ซาวน่า ฯลฯ) ตาราง Service, BookingService, ServiceUsage
   constructor(pool) {  // รับ connection pool
@@ -166,21 +168,16 @@ export class ServicesRepository {  // คลาสจัดการบริก
     });  // จบ transaction
   }  // จบ method addStaff
 
-  async #transaction(work) {  // ตัวช่วย transaction
-    const connection = await this.pool.getConnection();  // ขอ connection จาก pool
-    try {  // เริ่มส่วนที่อาจเกิด error
-      await connection.beginTransaction();  // เริ่ม transaction
-      const result = await work(connection);  // รันงาน
-      await connection.commit();  // ยืนยัน
-      return result;  // ส่งผลกลับ
-    } catch (error) {  // ถ้าเกิด error
-      await connection.rollback();  // ยกเลิก transaction
+  // ใช้ transaction กลางจาก db.js แล้วแปลง error ของ MySQL เป็น ApiError ที่หน้าเว็บเข้าใจ
+  // ต้องคง await ไว้หน้า inTransaction ไม่งั้น catch ด้านล่างจะไม่ทำงาน
+  async #transaction(work) {
+    try {
+      return await inTransaction(this.pool, work);
+    } catch (error) {
       if (error?.code === "ER_DUP_ENTRY") {  // ถ้าข้อมูลซ้ำ
         throw new ApiError(409, "SERVICE_CONFLICT", "Service request conflicts with an existing record");  // ตอบ 409
       }  // จบเงื่อนไข
       throw error;  // error อื่นส่งต่อ
-    } finally {  // ทำเสมอ
-      connection.release();  // คืน connection
     }
   }  // จบ #transaction
 }  // จบคลาส ServicesRepository
@@ -381,8 +378,3 @@ function parseSchedule(value) {  // แปลงตารางเวลาจ�
   }  // จบเงื่อนไข
   return schedule;  // ส่งตารางเวลากลับ
 }  // จบ parseSchedule
-
-function normalizeTime(value) {  // ทำเวลาให้เป็นรูปแบบ HH:MM:SS
-  const text = String(value);  // แปลงเป็นข้อความ
-  return text.length === 5 ? `${text}:00` : text;  // ถ้าเป็น HH:MM ให้เติม :00
-}  // จบ normalizeTime

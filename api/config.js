@@ -54,7 +54,8 @@ function parseBooleanSetting(value, name) {
   throw new Error(`${name} must be true or false`);
 }
 
-function parseIntegerSetting(value, name, minimum, maximum) {
+// ใช้ร่วมกับ db.js: แปลงค่าตัวเลขจาก .env และตรวจช่วงที่อนุญาต
+export function parseIntegerSetting(value, name, minimum, maximum) {
   const parsed = Number(value);
   if (!Number.isInteger(parsed) || parsed < minimum || parsed > maximum) {
     throw new Error(`${name} must be an integer between ${minimum} and ${maximum}`);

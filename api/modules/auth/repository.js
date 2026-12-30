@@ -1,12 +1,12 @@
+import { inTransaction } from "../../db.js";  // ตัวช่วย transaction กลาง (begin → commit/rollback → คืน connection)
+
 export class AuthRepository {  // คลาสจัดการข้อมูลบัญชีผู้ใช้ (ตาราง Customer และ Employee) สำหรับล็อกอิน/สมัคร/โปรไฟล์
   constructor(pool) {  // รับ connection pool ของ MySQL
     this.pool = pool;  // เก็บ pool ไว้ใช้ยิง query
   }  // จบ constructor
 
   async createCustomer(data) {  // สมัครสมาชิกลูกค้าใหม่
-    const connection = await this.pool.getConnection();  // ขอ connection จาก pool
-    try {  // เริ่มส่วนที่อาจเกิด error
-      await connection.beginTransaction();  // เริ่ม transaction
+    return inTransaction(this.pool, async (connection) => {  // ทุก query ข้างในสำเร็จพร้อมกัน หรือถูกยกเลิกทั้งหมด
       const [result] = await connection.execute(  // เพิ่มลูกค้าใหม่
         `/* BR-25 ฟอร์มข้อมูลผู้จอง (REQ-03) */INSERT INTO Customer  -- ลงตาราง Customer
            (full_name, email, phone, identity_type, identity_number,  -- คอลัมน์ชื่อ อีเมล เบอร์โทร ประเภทและเลขบัตร
@@ -31,14 +31,8 @@ export class AuthRepository {  // คลาสจัดการข้อมู�
         actor: { type: "customer", id: result.insertId },  // ผู้ทำคือลูกค้าคนนั้นเอง
         after: publicPrincipal(principal)  // ข้อมูลหลังสมัคร (ตัดรหัสผ่านออก)
       });  // จบ writeAudit
-      await connection.commit();  // ยืนยัน transaction
       return principal;  // ส่งข้อมูลลูกค้ากลับ (ใช้สร้าง session ต่อ)
-    } catch (error) {  // ถ้าเกิด error (เช่น อีเมลซ้ำ)
-      await connection.rollback();  // ยกเลิก transaction
-      throw error;  // ส่ง error ต่อ
-    } finally {  // ทำเสมอ
-      connection.release();  // คืน connection
-    }
+    });  // จบ transaction
   }  // จบ method createCustomer
 
   async findCustomerByEmail(email) {  // หาลูกค้าจากอีเมล (ใช้ตอนล็อกอิน)
@@ -74,9 +68,7 @@ export class AuthRepository {  // คลาสจัดการข้อมู�
   }  // จบ method findEmployeeById
 
   async updateCustomerProfile(id, data) {  // ลูกค้าแก้ไขโปรไฟล์ (ชื่อ เบอร์โทร)
-    const connection = await this.pool.getConnection();  // ขอ connection จาก pool
-    try {  // เริ่มส่วนที่อาจเกิด error
-      await connection.beginTransaction();  // เริ่ม transaction
+    return inTransaction(this.pool, async (connection) => {  // ทุก query ข้างในสำเร็จพร้อมกัน หรือถูกยกเลิกทั้งหมด
       const before = await this.findCustomerById(id, connection);  // อ่านข้อมูลก่อนแก้
       await connection.execute(  // อัปเดตข้อมูล
         "UPDATE Customer SET full_name = ?, phone = ? WHERE customer_id = ?",  // SQL แก้ชื่อและเบอร์โทรตามรหัสลูกค้า
@@ -91,20 +83,12 @@ export class AuthRepository {  // คลาสจัดการข้อมู�
         before: publicPrincipal(before),  // ข้อมูลก่อนแก้ (ตัดรหัสผ่าน)
         after: publicPrincipal(after)  // ข้อมูลหลังแก้ (ตัดรหัสผ่าน)
       });  // จบ writeAudit
-      await connection.commit();  // ยืนยัน transaction
       return after;  // ส่งข้อมูลหลังแก้กลับ
-    } catch (error) {  // ถ้าเกิด error
-      await connection.rollback();  // ยกเลิก transaction
-      throw error;  // ส่ง error ต่อ
-    } finally {  // ทำเสมอ
-      connection.release();  // คืน connection
-    }
+    });  // จบ transaction
   }  // จบ method updateCustomerProfile
 
   async updateCustomerPassword(id, passwordHash) {  // ลูกค้าเปลี่ยนรหัสผ่าน (รับรหัสที่ hash แล้ว)
-    const connection = await this.pool.getConnection();  // ขอ connection จาก pool
-    try {  // เริ่มส่วนที่อาจเกิด error
-      await connection.beginTransaction();  // เริ่ม transaction
+    return inTransaction(this.pool, async (connection) => {  // ทุก query ข้างในสำเร็จพร้อมกัน หรือถูกยกเลิกทั้งหมด
       await connection.execute(  // อัปเดตรหัสผ่าน
         "UPDATE Customer SET password_hash = ? WHERE customer_id = ?",  // SQL แก้ password_hash ตามรหัสลูกค้า
         [passwordHash, id]  // ค่าที่แทน ?
@@ -115,19 +99,11 @@ export class AuthRepository {  // คลาสจัดการข้อมู�
         action: "PASSWORD_CHANGE",  // ชื่อการกระทำ PASSWORD_CHANGE
         actor: { type: "customer", id }  // ผู้ทำคือลูกค้าเอง
       });  // จบ writeAudit
-      await connection.commit();  // ยืนยัน transaction
-    } catch (error) {  // ถ้าเกิด error
-      await connection.rollback();  // ยกเลิก transaction
-      throw error;  // ส่ง error ต่อ
-    } finally {  // ทำเสมอ
-      connection.release();  // คืน connection
-    }
+    });  // จบ transaction
   }  // จบ method updateCustomerPassword
 
   async recordLogin(principal) {  // บันทึกการล็อกอิน
-    const connection = await this.pool.getConnection();  // ขอ connection จาก pool
-    try {  // เริ่มส่วนที่อาจเกิด error
-      await connection.beginTransaction();  // เริ่ม transaction
+    return inTransaction(this.pool, async (connection) => {  // ทุก query ข้างในสำเร็จพร้อมกัน หรือถูกยกเลิกทั้งหมด
       if (principal.type === "customer") {  // ถ้าเป็นลูกค้า
         await connection.execute(  // อัปเดตเวลาล็อกอินล่าสุด
           "UPDATE Customer SET last_login_at = CURRENT_TIMESTAMP WHERE customer_id = ?",  // SQL ตั้ง last_login_at เป็นเวลาปัจจุบัน
@@ -141,13 +117,7 @@ export class AuthRepository {  // คลาสจัดการข้อมู�
         actor: { type: principal.type, id: principal.id },  // ผู้ทำ
         after: { type: principal.type, id: principal.id, email: principal.email }  // ข้อมูลที่บันทึก (ชนิด รหัส อีเมล)
       });  // จบ writeAudit
-      await connection.commit();  // ยืนยัน transaction
-    } catch (error) {  // ถ้าเกิด error
-      await connection.rollback();  // ยกเลิก transaction
-      throw error;  // ส่ง error ต่อ
-    } finally {  // ทำเสมอ
-      connection.release();  // คืน connection
-    }
+    });  // จบ transaction
   }  // จบ method recordLogin
 }  // จบคลาส AuthRepository
 

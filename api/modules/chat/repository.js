@@ -1,13 +1,12 @@
 import { ApiError } from "../../middleware/errors.js";  // นำเข้าคลาส error ที่มีรหัส HTTP
 import { writeAudit } from "../auth/repository.js";  // นำเข้าฟังก์ชันบันทึก AuditLog
+import { inTransaction } from "../../db.js";  // ตัวช่วย transaction กลาง (begin → commit/rollback → คืน connection)
 
 export class ChatRepository {  // คลาสจัดการแชทระหว่างลูกค้ากับพนักงาน (ตาราง ChatMessage)
   constructor(pool) { this.pool = pool; }  // รับ connection pool ของ MySQL แล้วเก็บไว้
 
   async messages(customerId, { after, limit }, reader) {  // ดึงข้อความแชทของลูกค้า 1 คน (reader = ใครเป็นคนเปิดอ่าน)
-    const connection = await this.pool.getConnection();  // ขอ connection จาก pool
-    try {  // เริ่มส่วนที่อาจเกิด error
-      await connection.beginTransaction();  // เริ่ม transaction
+    return inTransaction(this.pool, async (connection) => {  // ทุก query ข้างในสำเร็จพร้อมกัน หรือถูกยกเลิกทั้งหมด
       const [customer] = await connection.execute(  // ตรวจว่าลูกค้ามีอยู่จริงและยังใช้งานอยู่
         "SELECT customer_id AS id FROM Customer WHERE customer_id = ? AND active = TRUE FOR UPDATE",  // SQL: หาลูกค้าที่ active และล็อกแถวไว้
         [customerId]  // ค่าที่แทน ? คือรหัสลูกค้า
@@ -21,20 +20,12 @@ export class ChatRepository {  // คลาสจัดการแชทระ�
         `${MESSAGE_SELECT} WHERE m.customer_id = ? AND m.message_id > ? ORDER BY m.message_id LIMIT ?`,  // SQL: ข้อความของลูกค้าคนนี้ที่ใหม่กว่า after เรียงตามลำดับ จำกัดจำนวน
         [customerId, after, limit]  // ค่าที่แทน ?: รหัสลูกค้า, รหัสข้อความล่าสุดที่มีแล้ว, จำนวนสูงสุด
       );  // จบ query
-      await connection.commit();  // ยืนยัน transaction
       return rows.map(record);  // แปลงแต่ละแถวด้วย record() แล้วส่งกลับ
-    } catch (error) {  // ถ้าเกิด error
-      await connection.rollback();  // ยกเลิกทุกอย่างใน transaction
-      throw error;  // ส่ง error ต่อออกไป
-    } finally {  // ทำเสมอ
-      connection.release();  // คืน connection ให้ pool
-    }
+    });  // จบ transaction
   }  // จบ method messages
 
   async send(customerId, senderType, employeeId, input, principal) {  // ส่งข้อความใหม่ (senderType = CUSTOMER หรือ EMPLOYEE)
-    const connection = await this.pool.getConnection();  // ขอ connection จาก pool
-    try {  // เริ่มส่วนที่อาจเกิด error
-      await connection.beginTransaction();  // เริ่ม transaction
+    return inTransaction(this.pool, async (connection) => {  // ทุก query ข้างในสำเร็จพร้อมกัน หรือถูกยกเลิกทั้งหมด
       const [customer] = await connection.execute(  // ตรวจว่าลูกค้าปลายทางมีอยู่จริง
         "SELECT customer_id AS id FROM Customer WHERE customer_id = ? AND active = TRUE FOR UPDATE",  // SQL: หาลูกค้าที่ active และล็อกแถว
         [customerId]  // ค่าที่แทน ? คือรหัสลูกค้า
@@ -53,20 +44,12 @@ export class ChatRepository {  // คลาสจัดการแชทระ�
         actor: { type: principal.type, id: principal.id },  // ผู้ที่ส่ง (ลูกค้าหรือพนักงาน)
         after: { id: response.id, customerId, senderType }  // ข้อมูลที่บันทึก (ไม่เก็บเนื้อความ)
       });  // จบ writeAudit
-      await connection.commit();  // ยืนยัน transaction
       return response;  // ส่งข้อความที่สร้างกลับ
-    } catch (error) {  // ถ้าเกิด error
-      await connection.rollback();  // ยกเลิก transaction
-      throw error;  // ส่ง error ต่อ
-    } finally {  // ทำเสมอ
-      connection.release();  // คืน connection
-    }
+    });  // จบ transaction
   }  // จบ method send
 
   async deleteMessage(customerId, messageId, principal) {  // พนักงานลบข้อความ (แทนที่ข้อความ ไม่ลบแถวจริง)
-    const connection = await this.pool.getConnection();  // ขอ connection จาก pool
-    try {  // เริ่มส่วนที่อาจเกิด error
-      await connection.beginTransaction();  // เริ่ม transaction
+    return inTransaction(this.pool, async (connection) => {  // ทุก query ข้างในสำเร็จพร้อมกัน หรือถูกยกเลิกทั้งหมด
       const [rows] = await connection.execute(  // หาข้อความที่จะลบ
         "SELECT message_id AS id, sender_type AS senderType FROM ChatMessage WHERE message_id = ? AND customer_id = ? FOR UPDATE",  // SQL: ข้อความตามรหัส ที่เป็นของลูกค้าคนนี้ และล็อกแถว
         [messageId, customerId]  // ค่าที่แทน ?: รหัสข้อความ, รหัสลูกค้า
@@ -83,13 +66,7 @@ export class ChatRepository {  // คลาสจัดการแชทระ�
         before: { customerId, senderType: message.senderType },  // ข้อมูลก่อนลบ
         after: { deleted: true }  // ข้อมูลหลังลบ
       });  // จบ writeAudit
-      await connection.commit();  // ยืนยัน transaction
-    } catch (error) {  // ถ้าเกิด error
-      await connection.rollback();  // ยกเลิก transaction
-      throw error;  // ส่ง error ต่อ
-    } finally {  // ทำเสมอ
-      connection.release();  // คืน connection
-    }
+    });  // จบ transaction
   }  // จบ method deleteMessage
 
   async conversations({ page, limit }) {  // รายการห้องแชท (1 ห้องต่อ 1 ลูกค้า) สำหรับพนักงาน แบบแบ่งหน้า

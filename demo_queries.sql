@@ -19,7 +19,7 @@ SET @tour_to      = DATE_ADD(CURDATE(), INTERVAL 7 DAY);
 SELECT @booking_id, @customer_id, @booking_code;  -- ดูว่าตัวแปรได้ค่าอะไร
 
 -- [1] ดึงประเภทห้องทั้งหมดพร้อมราคาและจำนวนห้อง
--- โค้ดจริง: api/modules/rooms/repository.js บรรทัด 11
+-- โค้ดจริง: api/modules/rooms/repository.js บรรทัด 12
 /* BR-2 หน้าแสดงประเภทห้อง (REQ-01) */
 -- ยิง query (ไม่มีพารามิเตอร์)
 SELECT rt.room_type_id AS id, rt.type_name AS name, rt.capacity,  -- รหัส ชื่อ และจำนวนคนที่พักได้
@@ -33,7 +33,7 @@ GROUP BY rt.room_type_id, rt.type_name, rt.capacity,  -- จัดกลุ่�
 ORDER BY rt.room_type_id;  -- เรียงตามรหัสประเภท
 
 -- [2] ค้นห้องว่างแต่ละประเภทตามช่วงวัน
--- โค้ดจริง: api/modules/rooms/repository.js บรรทัด 26
+-- โค้ดจริง: api/modules/rooms/repository.js บรรทัด 27
 /* BR-6 ค้นห้องว่างตามช่วงวัน (REQ-01) */
 -- ยิง query ใหญ่คำนวณห้องว่างแต่ละประเภท
 SELECT rt.room_type_id AS id, rt.type_name AS name, rt.capacity,  -- รหัส ชื่อ และความจุของประเภทห้อง
@@ -120,7 +120,7 @@ GROUP BY rt.room_type_id, rt.type_name, rt.capacity, rt.price_per_night,  -- จ
 ORDER BY rt.room_type_id;  -- เรียงตามรหัสประเภท
 
 -- [3] นับห้องทั้งหมด / ถูกจอง / ใช้ไม่ได้ ก่อนยอมให้จอง
--- โค้ดจริง: api/modules/bookings/repository.js บรรทัด 899
+-- โค้ดจริง: api/modules/bookings/repository.js บรรทัด 868
 /* BR-12 ระบบกันจองทับซ้อน (REQ-01) */
 -- นับห้องในประเภทนี้
 SELECT  -- เลือก 3 ค่า
@@ -158,7 +158,7 @@ SELECT  -- เลือก 3 ค่า
    WHERE blocked_room.room_type_id = @room_type_id) AS blockedRooms;  -- เฉพาะประเภทนี้
 
 -- [4] รายการการจองของลูกค้า 1 คน
--- โค้ดจริง: api/modules/bookings/repository.js บรรทัด 380
+-- โค้ดจริง: api/modules/bookings/repository.js บรรทัด 374
 /* BR-8 หน้าการจองของฉัน (REQ-03) */
 -- ดึงรายการ
 SELECT b.booking_id AS id, b.booking_code AS bookingCode,  -- รหัส รหัสจอง
@@ -183,7 +183,7 @@ ORDER BY b.created_at DESC, b.booking_id DESC  -- เรียงล่าสุ
 LIMIT 10 OFFSET 0;  -- แบ่งหน้า
 
 -- [5] ยอดที่จ่ายแล้วของใบจอง (มัดจำ/ยอดคงเหลือ)
--- โค้ดจริง: api/modules/bookings/repository.js บรรทัด 494
+-- โค้ดจริง: api/modules/bookings/repository.js บรรทัด 488
 /* BR-16 มัดจำและยอดคงเหลือ (REQ-05) */
 -- ชุด 5: ยอดที่จ่ายแล้ว
 SELECT COALESCE(SUM(CASE  -- รวมแบบมีเงื่อนไข
@@ -193,7 +193,7 @@ SELECT COALESCE(SUM(CASE  -- รวมแบบมีเงื่อนไข
 FROM Payment WHERE booking_id = @booking_id;  -- ของการจองนี้
 
 -- [6] บริการเสริมในใบจอง
--- โค้ดจริง: api/modules/bookings/repository.js บรรทัด 458
+-- โค้ดจริง: api/modules/bookings/repository.js บรรทัด 452
 /* BR-18 รายการบริการในใบจอง (REQ-08) */
 -- ชุด 3: บริการเสริม
 SELECT bs.booking_service_id AS id, bs.service_id AS serviceId,  -- รหัส และรหัสบริการ
@@ -221,7 +221,7 @@ WHERE bs.booking_id = @booking_id AND su.status = 'ACTIVE'  -- ของกา�
 ORDER BY bs.booking_service_id, su.usage_date, su.booking_room_id;  -- เรียงตามบริการ วันที่ ห้อง
 
 -- [7] โปรโมชันที่ลดทีละชั้นในใบจอง
--- โค้ดจริง: api/modules/bookings/repository.js บรรทัด 484
+-- โค้ดจริง: api/modules/bookings/repository.js บรรทัด 478
 /* BR-55 ส่วนลดติดอยู่กับใบจอง (REQ-04) */
 -- ชุด 4: โปรโมชันที่ใช้
 SELECT bp.sequence_no AS sequence, p.code,  -- ลำดับ และโค้ด
@@ -233,7 +233,7 @@ FROM BookingPromotion bp JOIN Promotion p ON p.promotion_id = bp.promotion_id  -
 WHERE bp.booking_id = @booking_id ORDER BY bp.sequence_no;  -- ของการจองนี้ เรียงตามลำดับ
 
 -- [8] บริการเสริมที่ลูกค้าเลือกได้
--- โค้ดจริง: api/modules/services/repository.js บรรทัด 11
+-- โค้ดจริง: api/modules/services/repository.js บรรทัด 13
 /* BR-17 หน้าเลือกบริการเสริม (REQ-08) */ / /* BR-41 สระว่ายน้ำรวมค่าห้อง ไม่คิดเงินเพิ่ม (REQ-08) */
 -- ยิง query
 SELECT service_id AS id, name, service_kind AS serviceKind, description,  -- รหัส ชื่อ ประเภท และรายละเอียด
@@ -246,7 +246,7 @@ WHERE active = TRUE AND visible = TRUE  -- เฉพาะที่เปิด�
 ORDER BY service_id;  -- เรียงตามรหัส
 
 -- [9] รอบทริปพร้อมที่นั่งคงเหลือ
--- โค้ดจริง: api/modules/tours/repository.js บรรทัด 11
+-- โค้ดจริง: api/modules/tours/repository.js บรรทัด 13
 /* BR-46 หน้าจองทริป (REQ-09) */ / /* BR-48 แสดงที่ว่างแต่ละรอบ (REQ-09) */
 -- ดึงรอบทัวร์พร้อมจำนวนที่นั่งคงเหลือ
 SELECT tr.tour_round_id AS id, tr.service_id AS serviceId, s.name,  -- รหัสรอบ รหัสบริการ และชื่อทัวร์
@@ -266,7 +266,7 @@ WHERE tr.tour_date BETWEEN @tour_from AND @tour_to AND tr.status = 'OPEN' AND s.
 ORDER BY tr.tour_date, tr.start_time, tr.tour_round_id;  -- เรียงตามวัน เวลา และรหัส
 
 -- [10] ค้นใบจองด้วยรหัสจองตอน Check-in (ยอดค้างชำระ)
--- โค้ดจริง: api/modules/payments/repository.js บรรทัด 433
+-- โค้ดจริง: api/modules/payments/repository.js บรรทัด 407
 /* BR-14 ทุกการเข้าพักมีรหัสจอง (REQ-07) */
 SELECT b.booking_id AS id, b.booking_code AS bookingCode, b.status,  -- รหัส รหัสจอง สถานะ
            DATE_FORMAT(b.check_in_date, '%Y-%m-%d') AS checkIn,  -- วันเช็คอิน

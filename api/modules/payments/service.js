@@ -19,6 +19,7 @@ import {
   verifiedReceipt
 } from "./contracts.js";
 import { removeUploadedProof } from "./upload.js";
+import { bangkokDate } from "../../time.js";  // วันที่/เวลาแบบไทย ใช้ร่วมกันทุกโมดูล
 
 export class PaymentsService {
   constructor(repository, { storageRoot }) {
@@ -140,12 +141,7 @@ export class PaymentsService {
   }
 
   async financialSummary(query) {
-    const today = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Bangkok",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit"
-    }).format(new Date());
+    const today = bangkokDate();
     return this.repository.financialSummary(summaryPeriod(query, today));
   }
 }

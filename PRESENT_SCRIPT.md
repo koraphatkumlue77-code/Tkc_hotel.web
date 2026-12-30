@@ -66,11 +66,11 @@
 ### ตัวอย่างที่ซ้อมไว้ (ข้อมูลจาก BR_INDEX.md และตารางสไลด์)
 
 - **REQ-01 ห้องและการกันจองทับ → BR-12 ระบบกันจองทับซ้อน**
-  ตาราง BookingRoom, RoomAssignment · โค้ด `api/modules/bookings/repository.js:899` · พิสูจน์ด้วย TC-04 (จองห้องสุดท้ายพร้อมกัน สำเร็จคำขอเดียว)
+  ตาราง BookingRoom, RoomAssignment · โค้ด `api/modules/bookings/repository.js:868` · พิสูจน์ด้วย TC-04 (จองห้องสุดท้ายพร้อมกัน สำเร็จคำขอเดียว)
 - **REQ-05 การชำระเงิน → BR-37 นับเวลากันห้อง 15 นาที**
   ตาราง Booking (คอลัมน์ hold_expires_at) · โค้ด `api/modules/bookings/repository.js:37` · พิสูจน์ด้วย TC-03 (hold หมดแล้วคืนห้อง) และ TC-13 (สลิปที่ขอบเวลา hold)
 - **REQ-12 สิทธิ์และ Audit → BR-22 บันทึกผู้ทำในทุกรายการ**
-  ตาราง Employee, RoomEvent, AuditLog · โค้ด `api/modules/auth/repository.js:172` · พิสูจน์ด้วย TC-46 (จัดการพนักงานและบันทึก Audit)
+  ตาราง Employee, RoomEvent, AuditLog · โค้ด `api/modules/auth/repository.js:142` · พิสูจน์ด้วย TC-46 (จัดการพนักงานและบันทึก Audit)
 
 ## 4) ถ้าอาจารย์ถามเรื่องที่ยังไม่ผ่าน
 

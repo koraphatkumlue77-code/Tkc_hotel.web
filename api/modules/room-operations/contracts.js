@@ -4,8 +4,7 @@
  * ลำดับการทำงาน: รับข้อมูลดิบ → validate/normalize → คืนข้อมูลที่ service ใช้ได้
  */
 
-import { ApiError } from "../../middleware/errors.js";
-import { requireObject, requireString } from "../../middleware/validation.js";
+import { requireObject, requireString, invalid } from "../../middleware/validation.js";
 
 export function damageInput(body) {
   const value = requireObject(body);
@@ -26,4 +25,3 @@ export function historyQuery(query) { return { page: queryInt(query.page ?? "1",
 function version(value) { const number = typeof value === "string" && /^\d+$/.test(value) ? Number(value) : value; if (!Number.isSafeInteger(number) || number < 0) invalid("expectedVersion"); return number; }
 function timestamp(value, field) { if (value == null || value === "") return null; if (typeof value !== "string" || Number.isNaN(Date.parse(value))) invalid(field); return new Date(value).toISOString(); }
 function queryInt(value, field, min, max) { if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) invalid(field); const number = Number(value); if (!Number.isSafeInteger(number) || number < min || number > max) invalid(field); return number; }
-function invalid(field) { throw new ApiError(400, "VALIDATION_ERROR", "Request validation failed", { fields: { [field]: "Invalid value" } }); }

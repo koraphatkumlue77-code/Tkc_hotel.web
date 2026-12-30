@@ -1,5 +1,6 @@
 import { ApiError } from "../../middleware/errors.js";  // นำเข้าคลาส error ที่มีรหัส HTTP (403, 404, 409)
 import { writeAudit } from "../auth/repository.js";  // นำเข้าฟังก์ชันบันทึกประวัติลงตาราง AuditLog
+import { inTransaction } from "../../db.js";  // ตัวช่วย transaction กลาง (begin → commit/rollback → คืน connection)
 
 export class EmployeesRepository {  // คลาสจัดการข้อมูลพนักงาน (ตาราง Employee)
   constructor(pool) {  // รับ connection pool ของ MySQL
@@ -32,20 +33,15 @@ export class EmployeesRepository {  // คลาสจัดการข้อ�
       return after;  // ส่งข้อมูลหลังแก้กลับ
     });  // จบ transaction
   }  // จบ method update
-  async #tx(work) {  // ตัวช่วยเปิด transaction (private ใช้ภายในคลาส)
-    const c = await this.pool.getConnection();  // ขอ connection จาก pool
-    try {  // เริ่มส่วนที่อาจเกิด error
-      await c.beginTransaction();  // เริ่ม transaction
-      const r = await work(c);  // รันงานที่ส่งเข้ามา
-      await c.commit();  // สำเร็จ → ยืนยันการเปลี่ยนแปลงลงฐานข้อมูล
-      return r;  // ส่งผลลัพธ์ของงานกลับ
-    } catch (e) {  // ถ้าเกิด error
-      await c.rollback();  // ยกเลิกทุกอย่างที่ทำใน transaction
-      if (e?.code === "ER_DUP_ENTRY") throw new ApiError(409, "EMPLOYEE_EMAIL_IN_USE", "Employee email is already in use");  // ถ้า error เพราะอีเมลซ้ำ (UNIQUE) ตอบ 409
-      throw e;  // error อื่นส่งต่อออกไป
-    } finally {  // ทำเสมอไม่ว่าสำเร็จหรือไม่
-      c.release();  // คืน connection ให้ pool
-    }  // จบ try/catch/finally
+  // ใช้ transaction กลางจาก db.js แล้วแปลง error ของ MySQL เป็น ApiError ที่หน้าเว็บเข้าใจ
+  // ต้องคง await ไว้หน้า inTransaction ไม่งั้น catch ด้านล่างจะไม่ทำงาน
+  async #tx(work) {
+    try {
+      return await inTransaction(this.pool, work);
+    } catch (error) {
+      if (error?.code === "ER_DUP_ENTRY") throw new ApiError(409, "EMPLOYEE_EMAIL_IN_USE", "Employee email is already in use");  // ถ้า error เพราะอีเมลซ้ำ (UNIQUE) ตอบ 409
+      throw error;  // error อื่นส่งต่อ
+    }
   }  // จบ #tx
 }  // จบคลาส EmployeesRepository
 

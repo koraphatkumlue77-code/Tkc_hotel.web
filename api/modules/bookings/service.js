@@ -5,8 +5,8 @@
  */
 
 import { validateCreateBooking } from "./contracts.js";
-import { ApiError } from "../../middleware/errors.js";
-import { requireObject, requireString } from "../../middleware/validation.js";
+import { requireObject, requireString, invalid, integer } from "../../middleware/validation.js";
+import { bangkokDate } from "../../time.js";  // วันที่/เวลาแบบไทย ใช้ร่วมกันทุกโมดูล
 
 export class BookingsService {
   constructor(repository) {
@@ -53,11 +53,11 @@ export class BookingsService {
   async createWalkIn(body, principal) {
     const value = requireObject(body);
     const input = validateCreateBooking(value);
-    if (input.checkIn !== todayInBangkok()) validationError("checkIn");
+    if (input.checkIn !== bangkokDate()) invalid("checkIn");
     let customerId = null;
     let customer = null;
     if (value.customerId !== undefined) {
-      customerId = jsonInteger(value.customerId, "customerId", 1, Number.MAX_SAFE_INTEGER);
+      customerId = integer(value.customerId, "customerId", 1, Number.MAX_SAFE_INTEGER);
     } else {
       const customerValue = requireObject(value.customer);
       customer = {
@@ -72,10 +72,10 @@ export class BookingsService {
     }
     const roomAssignments = value.roomAssignments ?? [];
     if (!Array.isArray(roomAssignments) || ![0, input.rooms.length].includes(roomAssignments.length)) {
-      validationError("roomAssignments");
+      invalid("roomAssignments");
     }
     for (let index = 0; index < roomAssignments.length; index += 1) {
-      roomAssignments[index] = jsonInteger(
+      roomAssignments[index] = integer(
         roomAssignments[index],
         `roomAssignments.${index}`,
         1,
@@ -84,7 +84,7 @@ export class BookingsService {
     }
     const assignments = input.rooms.map((_, index) => {
       const roomId = roomAssignments[index];
-      return roomId == null ? null : jsonInteger(roomId, "roomAssignments", 1, Number.MAX_SAFE_INTEGER);
+      return roomId == null ? null : integer(roomId, "roomAssignments", 1, Number.MAX_SAFE_INTEGER);
     });
     return this.repository.createWalkIn(
       input,
@@ -110,44 +110,24 @@ export class BookingsService {
 }
 
 function routeInteger(value, field, minimum, maximum) {
-  if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) validationError(field);
+  if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) invalid(field);
   const number = Number(value);
-  if (!Number.isSafeInteger(number) || number < minimum || number > maximum) validationError(field);
+  if (!Number.isSafeInteger(number) || number < minimum || number > maximum) invalid(field);
   return number;
-}
-
-function validationError(field) {
-  throw new ApiError(400, "VALIDATION_ERROR", "Request validation failed", {
-    fields: { [field]: "Invalid value" }
-  });
 }
 
 function isoTimestamp(field, value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) {
-    validationError(field);
+    invalid(field);
   }
   const parsed = new Date(value);
-  if (Number.isNaN(parsed.valueOf())) validationError(field);
+  if (Number.isNaN(parsed.valueOf())) invalid(field);
   return parsed;
-}
-
-function jsonInteger(value, field, minimum, maximum) {
-  if (!Number.isSafeInteger(value) || value < minimum || value > maximum) validationError(field);
-  return value;
 }
 
 function optionalChoice(value, field, choices) {
   if (value === undefined) return null;
   const normalized = requireString(field, value, { max: 30 }).toUpperCase();
-  if (!choices.includes(normalized)) validationError(field);
+  if (!choices.includes(normalized)) invalid(field);
   return normalized;
-}
-
-function todayInBangkok() {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Bangkok",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).format(new Date());
 }

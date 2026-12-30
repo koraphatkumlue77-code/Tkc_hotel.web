@@ -4,8 +4,7 @@
  * ลำดับการทำงาน: รับข้อมูลดิบ → validate/normalize → คืนข้อมูลที่ service ใช้ได้
  */
 
-import { ApiError } from "../../middleware/errors.js";
-import { requireObject, requireString } from "../../middleware/validation.js";
+import { requireObject, requireString, invalid } from "../../middleware/validation.js";
 import { normalizeIdempotencyKey } from "../payments/contracts.js";
 
 export function refundRequest(body) {
@@ -29,4 +28,3 @@ function queryInteger(value, field, min, max) {
   if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) invalid(field);
   const number = Number(value); if (!Number.isSafeInteger(number) || number < min || number > max) invalid(field); return number;
 }
-function invalid(field) { throw new ApiError(400, "VALIDATION_ERROR", "Request validation failed", { fields: { [field]: "Invalid value" } }); }

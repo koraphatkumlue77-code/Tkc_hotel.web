@@ -4,8 +4,7 @@
  * ลำดับการทำงาน: รับข้อมูลดิบ → validate/normalize → คืนข้อมูลที่ service ใช้ได้
  */
 
-import { ApiError } from "../../middleware/errors.js";
-import { requireObject, requireString } from "../../middleware/validation.js";
+import { requireObject, requireString, invalid, integer } from "../../middleware/validation.js";
 import { normalizeIdempotencyKey } from "../payments/contracts.js";
 
 export function serviceSelection(body) {
@@ -48,11 +47,6 @@ export function serviceRoundsQuery(query) {
   };
 }
 
-function integer(value, field, minimum, maximum) {
-  if (!Number.isSafeInteger(value) || value < minimum || value > maximum) invalid(field);
-  return value;
-}
-
 function nullableDate(value) {
   if (value === undefined || value === null || value === "") return null;
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) invalid("usageDate");
@@ -66,10 +60,4 @@ function time(value, field) {
     invalid(field);
   }
   return value.length === 5 ? `${value}:00` : value;
-}
-
-function invalid(field) {
-  throw new ApiError(400, "VALIDATION_ERROR", "Request validation failed", {
-    fields: { [field]: "Invalid value" }
-  });
 }

@@ -58,6 +58,8 @@ export function createApp({ checkDatabase, publicRoot, pool, authConfig, storage
     }
   });
 
+  // Express 5 ส่ง error จาก async handler ไปที่ apiErrorHandler ให้เอง routes จึงไม่ต้องมี asyncHandler ครอบ
+  // ถ้าลดกลับไปใช้ Express 4 ต้องใส่ตัวครอบคืน ไม่งั้นคำขอที่ error จะค้างไม่ตอบกลับ
   if (pool && authConfig) {
     // จุดรวมการ mount API modules; เมื่อสร้างกลุ่ม API ใหม่ให้ลงทะเบียน router ที่นี่
     const auth = createAuthModule({ pool, authConfig });

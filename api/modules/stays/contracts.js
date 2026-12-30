@@ -4,8 +4,7 @@
  * ลำดับการทำงาน: รับข้อมูลดิบ → validate/normalize → คืนข้อมูลที่ service ใช้ได้
  */
 
-import { ApiError } from "../../middleware/errors.js";
-import { requireObject, requireString } from "../../middleware/validation.js";
+import { requireObject, requireString, invalid } from "../../middleware/validation.js";
 
 export function validateAssignment(body) {
   const value = requireObject(body);
@@ -40,10 +39,4 @@ function integer(value, field) {
 function optionalReason(value) {
   if (value === undefined || value === null || value === "") return null;
   return requireString("reason", value, { max: 250 });
-}
-
-function invalid(field) {
-  throw new ApiError(400, "VALIDATION_ERROR", "Request validation failed", {
-    fields: { [field]: "Invalid value" }
-  });
 }

@@ -1,5 +1,6 @@
 import { ApiError } from "../../middleware/errors.js";  // นำเข้าคลาส error ที่มีรหัส HTTP
 import { writeAudit } from "../auth/repository.js";  // นำเข้าฟังก์ชันบันทึก AuditLog
+import { inTransaction } from "../../db.js";  // ตัวช่วย transaction กลาง (begin → commit/rollback → คืน connection)
 
 export class RoomOperationsRepository {  // คลาสจัดการงานห้องพัก: ทำความสะอาด แจ้งของเสีย ปิด/เปิดห้อง (ตาราง RoomEvent และ Room)
   constructor(pool) { this.pool = pool; }  // รับ connection pool แล้วเก็บไว้
@@ -112,7 +113,16 @@ export class RoomOperationsRepository {  // คลาสจัดการงา
     return { data: rows.map(eventRecord), meta: { page, limit, total: Number(count.total) } };  // แปลงข้อมูลแล้วส่งพร้อมข้อมูลการแบ่งหน้า
   }  // จบ method history
 
-  async #transaction(work) { const connection = await this.pool.getConnection(); try { await connection.beginTransaction(); const result = await work(connection); await connection.commit(); return result; } catch (error) { await connection.rollback(); if (["ER_LOCK_DEADLOCK","ER_LOCK_WAIT_TIMEOUT"].includes(error?.code)) throw new ApiError(409, "ROOM_OPERATION_CONFLICT", "Room was changed by another request"); throw error; } finally { connection.release(); } }  // ตัวช่วย transaction: เริ่ม → ทำงาน → commit, ถ้า error → rollback (deadlock/รอล็อกนาน → 409) และคืน connection เสมอ
+  // ใช้ transaction กลางจาก db.js แล้วแปลง error ของ MySQL เป็น ApiError ที่หน้าเว็บเข้าใจ
+  // ต้องคง await ไว้หน้า inTransaction ไม่งั้น catch ด้านล่างจะไม่ทำงาน
+  async #transaction(work) {
+    try {
+      return await inTransaction(this.pool, work);
+    } catch (error) {
+      if (["ER_LOCK_DEADLOCK","ER_LOCK_WAIT_TIMEOUT"].includes(error?.code)) throw new ApiError(409, "ROOM_OPERATION_CONFLICT", "Room was changed by another request");
+      throw error;  // error อื่นส่งต่อ
+    }
+  }  // จบ #transaction
 }  // จบคลาส RoomOperationsRepository
 
 const ACTIVE_CLOSURE_COUNT = `SELECT COUNT(*) AS count FROM RoomEvent close_event WHERE close_event.room_id = ? AND close_event.event_type = 'ROOM_CLOSED'  -- SQL นับการปิดห้องที่ยังมีผล: เหตุการณ์ ROOM_CLOSED ของห้องนี้

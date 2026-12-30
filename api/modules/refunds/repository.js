@@ -1,6 +1,7 @@
 import { ApiError } from "../../middleware/errors.js";  // นำเข้าคลาส error ที่มีรหัส HTTP
 import { writeAudit } from "../auth/repository.js";  // นำเข้าฟังก์ชันบันทึก AuditLog
 import { centsToDecimal, decimalToCents } from "../bookings/money.js";  // นำเข้าตัวแปลงเงิน (สตางค์ ↔ ทศนิยม) กันปัญหาเลขทศนิยมเพี้ยน
+import { inTransaction } from "../../db.js";  // ตัวช่วย transaction กลาง (begin → commit/rollback → คืน connection)
 
 export class RefundsRepository {  // คลาสจัดการการคืนเงิน (เก็บเป็นแถวในตาราง Payment)
   constructor(pool) { this.pool = pool; }  // รับ connection pool แล้วเก็บไว้
@@ -71,17 +72,17 @@ export class RefundsRepository {  // คลาสจัดการการค�
     });  // จบ transaction
   }  // จบ method payout
 
-  async #transaction(work) {  // ตัวช่วยเปิด transaction (private)
-    const connection = await this.pool.getConnection();  // ขอ connection จาก pool
-    try { await connection.beginTransaction(); const result = await work(connection); await connection.commit(); return result; }  // เริ่ม transaction → รันงาน → commit → ส่งผลกลับ
-    catch (error) {  // ถ้าเกิด error
-      await connection.rollback();  // ยกเลิก transaction
+  // ใช้ transaction กลางจาก db.js แล้วแปลง error ของ MySQL เป็น ApiError ที่หน้าเว็บเข้าใจ
+  // ต้องคง await ไว้หน้า inTransaction ไม่งั้น catch ด้านล่างจะไม่ทำงาน
+  async #transaction(work) {
+    try {
+      return await inTransaction(this.pool, work);
+    } catch (error) {
       if (["ER_DUP_ENTRY", "ER_LOCK_DEADLOCK", "ER_LOCK_WAIT_TIMEOUT"].includes(error?.code)) {  // ถ้าเป็นข้อมูลซ้ำ/deadlock/รอล็อกนานเกิน
         throw new ApiError(409, "REFUND_CONFLICT", "Refund operation conflicts with an existing record");  // แปลงเป็น 409 ข้อมูลชนกัน
       }  // จบเงื่อนไข
       throw error;  // error อื่นส่งต่อ
-    }  // จบ catch
-    finally { connection.release(); }  // คืน connection เสมอ
+    }
   }  // จบ #transaction
 }  // จบคลาส RefundsRepository
 

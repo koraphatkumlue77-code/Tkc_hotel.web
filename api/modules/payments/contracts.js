@@ -4,19 +4,18 @@
  * ลำดับการทำงาน: รับข้อมูลดิบ → validate/normalize → คืนข้อมูลที่ service ใช้ได้
  */
 
-import { ApiError } from "../../middleware/errors.js";
-import { requireObject, requireString } from "../../middleware/validation.js";
+import { requireObject, requireString, invalid } from "../../middleware/validation.js";
 
 export function routeId(value, field = "id") {
-  if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) validationError(field);
+  if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) invalid(field);
   const number = Number(value);
-  if (!Number.isSafeInteger(number)) validationError(field);
+  if (!Number.isSafeInteger(number)) invalid(field);
   return number;
 }
 
 export function normalizeIdempotencyKey(value) {
   const key = requireString("idempotencyKey", value, { max: 100 }).toUpperCase();
-  if (!/^[A-Z0-9._:-]+$/.test(key)) validationError("idempotencyKey");
+  if (!/^[A-Z0-9._:-]+$/.test(key)) invalid("idempotencyKey");
   return key;
 }
 
@@ -25,7 +24,7 @@ export function paymentQueueQuery(query) {
   const limit = boundedInteger(query.limit ?? "20", "limit", 1, 100);
   const status = query.status === undefined ? null : String(query.status).toUpperCase();
   if (status && !["SUBMITTED", "VERIFIED", "REJECTED", "APPROVED", "COMPLETED"].includes(status)) {
-    validationError("status");
+    invalid("status");
   }
   return { page, limit, status };
 }
@@ -37,9 +36,9 @@ export function rejectionReason(body) {
 export function verifiedReceipt(body) {
   const value = requireObject(body);
   const amount = typeof value.amount === "string" ? value.amount.trim() : "";
-  if (!/^\d{1,10}(?:\.\d{1,2})?$/.test(amount) || Number(amount) <= 0) validationError("amount");
+  if (!/^\d{1,10}(?:\.\d{1,2})?$/.test(amount) || Number(amount) <= 0) invalid("amount");
   const method = requireString("method", value.method, { max: 30 }).toUpperCase();
-  if (!["CASH", "BANK_TRANSFER", "CARD"].includes(method)) validationError("method");
+  if (!["CASH", "BANK_TRANSFER", "CARD"].includes(method)) invalid("method");
   return {
     amount,
     method,
@@ -51,8 +50,8 @@ export function settlementPreviewQuery(query) {
   const value = requireObject(query);
   const bookingCode = requireString("bookingCode", value.bookingCode, { max: 20 }).toUpperCase();
   const action = requireString("action", value.action, { max: 20 }).toUpperCase();
-  if (!/^[A-Z0-9-]+$/.test(bookingCode)) validationError("bookingCode");
-  if (!["CHECK_IN", "CHECK_OUT"].includes(action)) validationError("action");
+  if (!/^[A-Z0-9-]+$/.test(bookingCode)) invalid("bookingCode");
+  if (!["CHECK_IN", "CHECK_OUT"].includes(action)) invalid("action");
   return { bookingCode, action };
 }
 
@@ -64,7 +63,7 @@ export function settlementReceipt(body) {
     return { method: null, reference: null, idempotencyKey: null };
   }
   const method = requireString("method", value.method, { max: 30 }).toUpperCase();
-  if (!["CASH", "BANK_TRANSFER", "CARD"].includes(method)) validationError("method");
+  if (!["CASH", "BANK_TRANSFER", "CARD"].includes(method)) invalid("method");
   return {
     method,
     idempotencyKey: normalizeIdempotencyKey(value.idempotencyKey)
@@ -74,11 +73,11 @@ export function settlementReceipt(body) {
 export function summaryPeriod(query, today) {
   const from = query.from ?? today;
   const to = query.to ?? today;
-  if (!validDate(from)) validationError("from");
-  if (!validDate(to)) validationError("to");
+  if (!validDate(from)) invalid("from");
+  if (!validDate(to)) invalid("to");
   const fromTime = Date.parse(`${from}T00:00:00Z`);
   const toTime = Date.parse(`${to}T00:00:00Z`);
-  if (fromTime > toTime || (toTime - fromTime) / 86400000 > 366) validationError("to");
+  if (fromTime > toTime || (toTime - fromTime) / 86400000 > 366) invalid("to");
   return { from, to };
 }
 
@@ -89,14 +88,8 @@ function validDate(value) {
 }
 
 function boundedInteger(value, field, minimum, maximum) {
-  if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) validationError(field);
+  if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) invalid(field);
   const number = Number(value);
-  if (!Number.isSafeInteger(number) || number < minimum || number > maximum) validationError(field);
+  if (!Number.isSafeInteger(number) || number < minimum || number > maximum) invalid(field);
   return number;
-}
-
-function validationError(field) {
-  throw new ApiError(400, "VALIDATION_ERROR", "Request validation failed", {
-    fields: { [field]: "Invalid value" }
-  });
 }

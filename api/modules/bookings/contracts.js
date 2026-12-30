@@ -4,24 +4,19 @@
  * ลำดับการทำงาน: รับข้อมูลดิบ → validate/normalize → คืนข้อมูลที่ service ใช้ได้
  */
 
-import { ApiError } from "../../middleware/errors.js";
-import { requireObject, requireString } from "../../middleware/validation.js";
+import { requireObject, requireString, invalid } from "../../middleware/validation.js";
+import { bangkokDate } from "../../time.js";  // วันที่/เวลาแบบไทย ใช้ร่วมกันทุกโมดูล
 
 export function validateCreateBooking(body) {
   const value = requireObject(body);
   const checkIn = strictDate("checkIn", value.checkIn);
   const checkOut = strictDate("checkOut", value.checkOut);
-  if (checkOut <= checkIn) validationError("checkOut");
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Bangkok",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).format(new Date());
-  if (checkIn < today) validationError("checkIn");
+  if (checkOut <= checkIn) invalid("checkOut");
+  const today = bangkokDate();
+  if (checkIn < today) invalid("checkIn");
 
   if (!Array.isArray(value.rooms) || value.rooms.length < 1 || value.rooms.length > 10) {
-    validationError("rooms");
+    invalid("rooms");
   }
   const rooms = value.rooms.map((room, index) => {
     requireObject(room);
@@ -34,15 +29,15 @@ export function validateCreateBooking(body) {
   const breakfastDates = uniqueArray("breakfastDates", value.breakfastDates ?? [], 31)
     .map((date) => strictDate("breakfastDates", date));
   if (breakfastDates.some((date) => date <= checkIn || date > checkOut)) {
-    validationError("breakfastDates");
+    invalid("breakfastDates");
   }
 
   const promotionCodes = uniqueArray("promotionCodes", value.promotionCodes ?? [], 10)
     .map((code) => requireString("promotionCodes", code, { max: 50 }).toUpperCase());
-  if (new Set(promotionCodes).size !== promotionCodes.length) validationError("promotionCodes");
+  if (new Set(promotionCodes).size !== promotionCodes.length) invalid("promotionCodes");
 
   const paymentChoice = value.paymentChoice ?? "deposit";
-  if (!["deposit", "full"].includes(paymentChoice)) validationError("paymentChoice");
+  if (!["deposit", "full"].includes(paymentChoice)) invalid("paymentChoice");
 
   return {
     checkIn,
@@ -56,27 +51,21 @@ export function validateCreateBooking(body) {
 }
 
 function strictDate(field, value) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) validationError(field);
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) invalid(field);
   const parsed = new Date(`${value}T00:00:00Z`);
   if (Number.isNaN(parsed.valueOf()) || parsed.toISOString().slice(0, 10) !== value) {
-    validationError(field);
+    invalid(field);
   }
   return value;
 }
 
 function jsonInteger(field, value, minimum, maximum) {
-  if (!Number.isSafeInteger(value) || value < minimum || value > maximum) validationError(field);
+  if (!Number.isSafeInteger(value) || value < minimum || value > maximum) invalid(field);
   return value;
 }
 
 function uniqueArray(field, value, maximum) {
-  if (!Array.isArray(value) || value.length > maximum) validationError(field);
-  if (new Set(value).size !== value.length) validationError(field);
+  if (!Array.isArray(value) || value.length > maximum) invalid(field);
+  if (new Set(value).size !== value.length) invalid(field);
   return value;
-}
-
-function validationError(field) {
-  throw new ApiError(400, "VALIDATION_ERROR", "Request validation failed", {
-    fields: { [field]: "Invalid value" }
-  });
 }

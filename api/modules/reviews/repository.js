@@ -1,5 +1,6 @@
 import { ApiError } from "../../middleware/errors.js";  // นำเข้าคลาส error ที่มีรหัส HTTP
 import { writeAudit } from "../auth/repository.js";  // นำเข้าฟังก์ชันบันทึก AuditLog
+import { inTransaction } from "../../db.js";  // ตัวช่วย transaction กลาง (begin → commit/rollback → คืน connection)
 
 export class ReviewsRepository {  // คลาสจัดการรีวิว (ตาราง Review)
   constructor(pool) {  // รับ connection pool ของ MySQL
@@ -11,7 +12,7 @@ export class ReviewsRepository {  // คลาสจัดการรีวิ�
     return { data: rows, meta: { page, limit, total: Number(c.total) } };  // ส่งรายการรีวิวพร้อมข้อมูลการแบ่งหน้า
   }  // จบ method list
   async create(bookingId, customerId, input) {  // ลูกค้าเขียนรีวิวให้การจองของตัวเอง
-    return this.#tx(async c => {  // ทำงานใน transaction
+    return inTransaction(this.pool, async c => {  // ทำงานใน transaction
       const [b] = await c.execute("/* BR-71 ระบบตรวจสิทธิ์รีวิว (REQ-11) */ SELECT booking_id AS id,status FROM Booking WHERE booking_id=? AND customer_id=? FOR UPDATE", [bookingId, customerId]);  // หา booking ที่เป็นของลูกค้าคนนี้และล็อกแถวไว้
       if (!b[0]) throw new ApiError(404, "BOOKING_NOT_FOUND", "Booking was not found");  // ไม่พบ booking หรือไม่ใช่ของลูกค้าคนนี้ → 404
       if (b[0].status !== "CHECKED_OUT") throw new ApiError(409, "REVIEW_NOT_ELIGIBLE", "Only a completed stay can be reviewed");  // รีวิวได้เฉพาะ booking ที่เช็คเอาต์แล้ว
@@ -24,7 +25,7 @@ export class ReviewsRepository {  // คลาสจัดการรีวิ�
     });  // จบ transaction
   }  // จบ method create
   async hide(id, input, employeeId) {  // พนักงานซ่อนรีวิว (ไม่ลบจริง)
-    return this.#tx(async c => {  // ทำงานใน transaction
+    return inTransaction(this.pool, async c => {  // ทำงานใน transaction
       const [rows] = await c.execute("SELECT review_id AS id,status FROM Review WHERE review_id=? FOR UPDATE", [id]);  // อ่านรีวิวและล็อกแถวไว้
       if (!rows[0]) throw new ApiError(404, "REVIEW_NOT_FOUND", "Review was not found");  // ไม่พบรีวิว → 404
       if (rows[0].status === "HIDDEN") return { id, status: "HIDDEN" };  // ถ้าซ่อนอยู่แล้วไม่ต้องทำซ้ำ ตอบกลับเลย
@@ -34,18 +35,4 @@ export class ReviewsRepository {  // คลาสจัดการรีวิ�
       return after;  // ส่งผลลัพธ์กลับ
     });  // จบ transaction
   }  // จบ method hide
-  async #tx(work) {  // ตัวช่วยเปิด transaction (private)
-    const c = await this.pool.getConnection();  // ขอ connection จาก pool
-    try {  // เริ่มส่วนที่อาจเกิด error
-      await c.beginTransaction();  // เริ่ม transaction
-      const r = await work(c);  // รันงานที่ส่งเข้ามา
-      await c.commit();  // สำเร็จ → ยืนยันข้อมูลลงฐานข้อมูล
-      return r;  // ส่งผลลัพธ์กลับ
-    } catch (e) {  // ถ้าเกิด error
-      await c.rollback();  // ยกเลิกทุกอย่างใน transaction
-      throw e;  // ส่ง error ต่อออกไป
-    } finally {  // ทำเสมอ
-      c.release();  // คืน connection ให้ pool
-    }  // จบ try/catch/finally
-  }  // จบ #tx
 }  // จบคลาส ReviewsRepository

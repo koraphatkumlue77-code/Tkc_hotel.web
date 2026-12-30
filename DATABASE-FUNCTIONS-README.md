@@ -62,7 +62,7 @@
 
 ## 2. Bookings — จองห้อง
 
-**ไฟล์:** `api/modules/bookings/repository.js` (1,220 บรรทัด — ไฟล์ใหญ่ที่สุด)
+**ไฟล์:** `api/modules/bookings/repository.js` (1,006 บรรทัด — ไฟล์ใหญ่ที่สุด)
 
 ### ตารางที่ใช้
 
@@ -195,7 +195,7 @@ blockedRooms  = closedRooms (ROOM_CLOSED ที่ไม่มี REOPENED)
 
 ## 5. Payments — ชำระเงิน, สลิป
 
-**ไฟล์:** `api/modules/payments/repository.js` (891 บรรทัด)
+**ไฟล์:** `api/modules/payments/repository.js` (841 บรรทัด)
 
 ### ตารางที่ใช้
 
@@ -739,18 +739,14 @@ monthlyRevenue   = SUM(IN + VERIFIED) − SUM(OUT + COMPLETED)
 ### 17.1 Transaction Pattern
 
 ```javascript
-// ทุกโมดูลใช้ transaction เพื่อให้ข้อมูลสอดคล้อง
-const conn = await this.pool.getConnection();
-try {
-    await conn.beginTransaction();
-    // ... ทำงาน ...
-    await conn.commit();
-} catch (err) {
-    await conn.rollback();
-    throw err;
-} finally {
-    conn.release();
-}
+// ทุกโมดูลใช้ตัวช่วยกลาง inTransaction ใน api/db.js (จบงาน → commit, error → rollback, คืน connection เสมอ)
+import { inTransaction } from "../../db.js";
+
+return inTransaction(this.pool, async (connection) => {
+  await connection.execute("UPDATE ...", [id]);  // ใช้ connection ที่ได้รับ ห้ามใช้ this.pool
+  return result;
+});
+// ยกเว้น financialSummary ใน payments ที่จัดการ transaction เอง เพราะต้องสลับ time zone ชั่วคราว
 ```
 
 ### 17.2 FOR UPDATE Locking
@@ -821,11 +817,9 @@ writeAudit(conn, { entityType, entityId, action, ... });
 
 ```javascript
 // ระบบใช้ Asia/Bangkok สำหรับวันที่
-// ใช้ Intl.DateTimeFormat แปลง UTC → Bangkok
-const bangkokDate = () => {
-    const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' });
-    return fmt.format(new Date());
-};
+// ใช้ฟังก์ชันกลางใน api/time.js (ไม่ส่งค่า = วันนี้)
+import { bangkokDate } from "../../time.js";
+const today = bangkokDate();  // เช่น "2026-12-30"
 ```
 
 ---

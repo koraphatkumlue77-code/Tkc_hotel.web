@@ -1,5 +1,6 @@
 import { ApiError } from "../../middleware/errors.js";  // นำเข้าคลาส error ที่มีรหัส HTTP
 import { writeAudit } from "../auth/repository.js";  // นำเข้าฟังก์ชันบันทึก AuditLog
+import { inTransaction } from "../../db.js";  // ตัวช่วย transaction กลาง (begin → commit/rollback → คืน connection)
 
 export class PromotionsRepository {  // คลาสจัดการโปรโมชันและสถานที่ท่องเที่ยว/ทริป (ตาราง Promotion และ Service)
   constructor(pool) { this.pool = pool; }  // รับ connection pool แล้วเก็บไว้
@@ -104,18 +105,15 @@ export class PromotionsRepository {  // คลาสจัดการโปร�
     }, "ATTRACTION_NAME_IN_USE", "Attraction name is already in use");  // จบ transaction — ชื่อซ้ำจะตอบ 409 ATTRACTION_NAME_IN_USE
   }  // จบ method saveAttraction
 
-  async #transaction(work, duplicateCode, duplicateMessage) {  // ตัวช่วยเปิด transaction พร้อมกำหนดข้อความ error กรณีข้อมูลซ้ำ
-    const connection = await this.pool.getConnection();  // ขอ connection จาก pool
-    try {  // เริ่มส่วนที่อาจเกิด error
-      await connection.beginTransaction();  // เริ่ม transaction
-      const result = await work(connection);  // รันงานที่ส่งเข้ามา
-      await connection.commit();  // ยืนยันข้อมูล
-      return result;  // ส่งผลกลับ
-    } catch (error) {  // ถ้าเกิด error
-      await connection.rollback();  // ยกเลิก transaction
+  // ใช้ transaction กลางจาก db.js แล้วแปลง error ของ MySQL เป็น ApiError ที่หน้าเว็บเข้าใจ
+  // ต้องคง await ไว้หน้า inTransaction ไม่งั้น catch ด้านล่างจะไม่ทำงาน
+  async #transaction(work, duplicateCode, duplicateMessage) {
+    try {
+      return await inTransaction(this.pool, work);
+    } catch (error) {
       if (error?.code === "ER_DUP_ENTRY") throw new ApiError(409, duplicateCode, duplicateMessage);  // ถ้าข้อมูลซ้ำ (UNIQUE) ตอบ 409 ด้วยรหัสที่กำหนด
       throw error;  // error อื่นส่งต่อ
-    } finally { connection.release(); }  // คืน connection เสมอ
+    }
   }  // จบ #transaction
 }  // จบคลาส PromotionsRepository
 

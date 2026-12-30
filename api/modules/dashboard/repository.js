@@ -1,10 +1,10 @@
+import { bangkokDate } from "../../time.js";  // วันที่/เวลาแบบไทย ใช้ร่วมกันทุกโมดูล
+
 export class DashboardRepository {  // คลาสดึงตัวเลขสรุปสำหรับหน้า Dashboard ของผู้บริหาร
   constructor(pool) { this.pool = pool; }  // รับ connection pool ของ MySQL แล้วเก็บไว้ใช้ยิง query
 
   async summary() {  // สรุปข้อมูลทั้งหมดของวันนี้ (ห้อง, เช็คอิน, กิจกรรม, รายได้เดือนนี้)
-    const today = new Intl.DateTimeFormat("en-CA", {  // สร้างตัวจัดรูปแบบวันที่ (en-CA ให้ผลเป็น YYYY-MM-DD)
-      timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit"  // ใช้เวลาประเทศไทย และกำหนดให้ปี/เดือน/วันเป็นตัวเลข
-    }).format(new Date());  // จัดรูปแบบเวลาปัจจุบัน → ได้วันที่วันนี้ เช่น 2026-11-22
+    const today = bangkokDate();  // จัดรูปแบบเวลาปัจจุบัน → ได้วันที่วันนี้ เช่น 2026-11-22
     const monthStart = `${today.slice(0, 7)}-01`;  // วันแรกของเดือนนี้ (ตัดเอา YYYY-MM แล้วต่อ -01) ใช้คิดรายได้รายเดือน
     const [roomRows, bookingRows, serviceRows, serviceBreakdownRows, tourRows, tourBreakdownRows, revenueRows] = await Promise.all([  // ยิง 7 query พร้อมกันด้วย Promise.all แล้วแยกผลใส่ตัวแปรตามลำดับ
       this.pool.execute(`  -- Query 1: ข้อมูลห้องทั้งหมด

@@ -1,6 +1,7 @@
 import { ApiError } from "../../middleware/errors.js";  // นำเข้าคลาส error ที่มีรหัส HTTP
 import { writeAudit } from "../auth/repository.js";  // นำเข้าฟังก์ชันบันทึก AuditLog
 import { isRoomTransitionAllowed } from "./policy.js";  // นำเข้ากฎว่าตำแหน่งไหนเปลี่ยนสถานะห้องจากอะไรเป็นอะไรได้
+import { inTransaction } from "../../db.js";  // ตัวช่วย transaction กลาง (begin → commit/rollback → คืน connection)
 
 export class RoomsRepository {  // คลาสจัดการห้องพักและประเภทห้อง (ตาราง Room, RoomType)
   constructor(pool) {  // รับ connection pool
@@ -176,9 +177,7 @@ export class RoomsRepository {  // คลาสจัดการห้องพ
   }  // จบ method findStaffRoomById
 
   async updateRoomStatus({ roomId, status, expectedVersion, reason, actorId, actorRole }) {  // พนักงานเปลี่ยนสถานะห้อง
-    const connection = await this.pool.getConnection();  // ขอ connection จาก pool
-    try {  // เริ่มส่วนที่อาจเกิด error
-      await connection.beginTransaction();  // เริ่ม transaction
+    return inTransaction(this.pool, async (connection) => {  // ทุก query ข้างในสำเร็จพร้อมกัน หรือถูกยกเลิกทั้งหมด
       const [beforeRows] = await connection.execute(`  -- อ่านห้องก่อนแก้
         SELECT room_id AS id, room_code AS code, current_status AS status,  -- รหัส เลขห้อง และสถานะ
                status_version AS statusVersion, area  -- เวอร์ชันสถานะ และพื้นที่
@@ -213,14 +212,8 @@ export class RoomsRepository {  // คลาสจัดการห้องพ
         after,  // ข้อมูลหลัง
         reason  // เหตุผล
       });  // จบ writeAudit
-      await connection.commit();  // ยืนยัน transaction
       return after;  // ส่งข้อมูลหลังแก้กลับ
-    } catch (error) {  // ถ้าเกิด error
-      await connection.rollback();  // ยกเลิก transaction
-      throw error;  // ส่ง error ต่อ
-    } finally {  // ทำเสมอ
-      connection.release();  // คืน connection
-    }
+    });  // จบ transaction
   }  // จบ method updateRoomStatus
 
   async createRoomType(data, actorId) {  // สร้างประเภทห้องใหม่
@@ -326,15 +319,12 @@ export class RoomsRepository {  // คลาสจัดการห้องพ
     });  // จบ transaction
   }  // จบ method updateRoomCatalog
 
-  async #catalogTransaction(work) {  // ตัวช่วย transaction สำหรับแก้แคตตาล็อก
-    const connection = await this.pool.getConnection();  // ขอ connection จาก pool
-    try {  // เริ่มส่วนที่อาจเกิด error
-      await connection.beginTransaction();  // เริ่ม transaction
-      const result = await work(connection);  // รันงาน
-      await connection.commit();  // ยืนยัน
-      return result;  // ส่งผลกลับ
-    } catch (error) {  // ถ้าเกิด error
-      await connection.rollback();  // ยกเลิก transaction
+  // ใช้ transaction กลางจาก db.js แล้วแปลง error ของ MySQL เป็น ApiError ที่หน้าเว็บเข้าใจ
+  // ต้องคง await ไว้หน้า inTransaction ไม่งั้น catch ด้านล่างจะไม่ทำงาน
+  async #catalogTransaction(work) {
+    try {
+      return await inTransaction(this.pool, work);
+    } catch (error) {
       if (error?.code === "ER_DUP_ENTRY") {  // ถ้าข้อมูลซ้ำ (เช่นเลขห้องซ้ำ)
         throw new ApiError(409, "CATALOG_CONFLICT", "Catalog value already exists");  // ตอบ 409
       }  // จบเงื่อนไข
@@ -345,8 +335,6 @@ export class RoomsRepository {  // คลาสจัดการห้องพ
         throw new ApiError(400, "VALIDATION_ERROR", "Referenced room type does not exist");  // ตอบ 400
       }  // จบเงื่อนไข
       throw error;  // error อื่นส่งต่อ
-    } finally {  // ทำเสมอ
-      connection.release();  // คืน connection
     }
   }  // จบ #catalogTransaction
 

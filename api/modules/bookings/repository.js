@@ -3,6 +3,8 @@ import crypto from "node:crypto";  // นำเข้าโมดูล crypto �
 import { ApiError } from "../../middleware/errors.js";  // นำเข้าคลาส error ที่มีรหัส HTTP
 import { writeAudit } from "../auth/repository.js";  // นำเข้าฟังก์ชันบันทึก AuditLog
 import { centsToDecimal, decimalToCents, percentageOfCents } from "./money.js";  // นำเข้าตัวแปลงเงิน และตัวคิดเปอร์เซ็นต์
+import { inTransaction } from "../../db.js";  // ตัวช่วย transaction กลาง (begin → commit/rollback → คืน connection)
+import { bangkokDate } from "../../time.js";  // วันที่/เวลาแบบไทย ใช้ร่วมกันทุกโมดูล
 
 const MAX_MONEY_CENTS = 999_999_999_999;  // เพดานยอดเงินสูงสุด (หน่วยสตางค์) กันตัวเลขล้น
 
@@ -15,9 +17,7 @@ export class BookingsRepository {  // คลาสจัดการการจ
     let status = options.status ?? "PENDING_PAYMENT";  // สถานะเริ่มต้น: รอชำระเงิน (ถ้าไม่ได้กำหนดมา)
     const channel = options.channel ?? "ONLINE";  // ช่องทาง: ONLINE (ถ้าไม่ได้กำหนดมา)
     const actor = options.actor ?? { type: "customer", id: customerId };  // ผู้ทำรายการ: ลูกค้าคนนี้ (ถ้าไม่ได้กำหนดมา)
-    const connection = await this.pool.getConnection();  // ขอ connection จาก pool
-    try {  // เริ่มส่วนที่อาจเกิด error
-      await connection.beginTransaction();  // เริ่ม transaction
+    return inTransaction(this.pool, async (connection) => {  // ทุก query ข้างในสำเร็จพร้อมกัน หรือถูกยกเลิกทั้งหมด
 
       const requestedByType = countRequestedRooms(input.rooms);  // นับจำนวนห้องที่ขอแยกตามประเภท (Map ประเภท → จำนวน)
       const typeIds = [...requestedByType.keys()].sort((left, right) => left - right);  // รายการรหัสประเภทห้องเรียงจากน้อยไปมาก (ล็อกตามลำดับกัน deadlock)
@@ -167,14 +167,8 @@ export class BookingsRepository {  // คลาสจัดการการจ
         after: response  // ข้อมูลการจอง
       });  // จบ writeAudit
 
-      await connection.commit();  // ยืนยัน transaction
       return response;  // ส่งผลกลับ
-    } catch (error) {  // ถ้าเกิด error
-      await connection.rollback();  // ยกเลิกทุกอย่าง
-      throw error;  // ส่ง error ต่อ
-    } finally {  // ทำเสมอ
-      connection.release();  // คืน connection
-    }
+    });  // จบ transaction
   }  // จบ method createCustomerBooking
 
   async createWalkIn(input, customerInput, employeeId) {  // พนักงานสร้างการจองแบบ Walk-in
@@ -553,7 +547,7 @@ export class BookingsRepository {  // คลาสจัดการการจ
         throw new ApiError(409, "BOOKING_TRANSITION_INVALID", "Booking can no longer be cancelled");  // ไม่งั้นตอบ 409
       }  // จบเงื่อนไข
 
-      if (before.checkIn <= bangkokDate(new Date())) {  // ต้องยกเลิกก่อนวันเช็คอิน
+      if (before.checkIn <= bangkokDate()) {  // ต้องยกเลิกก่อนวันเช็คอิน
         throw new ApiError(409, "BOOKING_TRANSITION_INVALID", "Booking can only be cancelled before arrival day");  // ไม่งั้นตอบ 409
       }  // จบเงื่อนไข
 
@@ -589,9 +583,7 @@ export class BookingsRepository {  // คลาสจัดการการจ
   }  // จบ method cancelMine
 
   async cancelUnpaidAsStaff(bookingId, employeeId) {  // พนักงานยกเลิกการจองที่ยังไม่ได้จ่ายเงิน
-    const connection = await this.pool.getConnection();  // ขอ connection จาก pool
-    try {  // เริ่มส่วนที่อาจเกิด error
-      await connection.beginTransaction();  // เริ่ม transaction
+    return inTransaction(this.pool, async (connection) => {  // ทุก query ข้างในสำเร็จพร้อมกัน หรือถูกยกเลิกทั้งหมด
 
       const [bookingRows] = await connection.execute(`  -- อ่านการจอง
         SELECT booking_id AS id, booking_code AS bookingCode, status  -- รหัส รหัสจอง สถานะ
@@ -624,14 +616,8 @@ export class BookingsRepository {  // คลาสจัดการการจ
         after,  // ข้อมูลหลัง
         reason: "พนักงานยกเลิกการจองก่อนลูกค้าส่งหลักฐานชำระเงิน"  // เหตุผล
       });  // จบ writeAudit
-      await connection.commit();  // ยืนยัน transaction
       return after;  // ส่งผลกลับ
-    } catch (error) {  // ถ้าเกิด error
-      await connection.rollback();  // ยกเลิก transaction
-      throw error;  // ส่ง error ต่อ
-    } finally {  // ทำเสมอ
-      connection.release();  // คืน connection
-    }
+    });  // จบ transaction
   }  // จบ method cancelUnpaidAsStaff
 
   async declareLateArrival(bookingId, customerId, expectedArrivalAt) {  // ลูกค้าแจ้งว่าจะมาสาย
@@ -669,9 +655,7 @@ export class BookingsRepository {  // คลาสจัดการการจ
   }  // จบ method declareLateArrival
 
   async #customerTransition(bookingId, customerId, transition) {  // ตัวช่วย transaction สำหรับลูกค้า: ล็อกการจองแล้วส่งให้ฟังก์ชัน transition
-    const connection = await this.pool.getConnection();  // ขอ connection จาก pool
-    try {  // เริ่มส่วนที่อาจเกิด error
-      await connection.beginTransaction();  // เริ่ม transaction
+    return inTransaction(this.pool, async (connection) => {  // ทุก query ข้างในสำเร็จพร้อมกัน หรือถูกยกเลิกทั้งหมด
       const [rows] = await connection.execute(`  -- อ่านการจองของลูกค้า
         SELECT booking_id AS id, booking_code AS bookingCode, status,  -- รหัส รหัสจอง สถานะ
                DATE_FORMAT(check_in_date, '%Y-%m-%d') AS checkIn,  -- วันเช็คอิน
@@ -685,14 +669,8 @@ export class BookingsRepository {  // คลาสจัดการการจ
       const before = rows[0];  // ข้อมูลก่อนเปลี่ยน
       if (!before) throw new ApiError(404, "BOOKING_NOT_FOUND", "Booking was not found");  // ไม่พบ → 404
       const result = await transition(connection, before);  // เรียกฟังก์ชันที่ส่งเข้ามา
-      await connection.commit();  // ยืนยัน transaction
       return result;  // ส่งผลกลับ
-    } catch (error) {  // ถ้าเกิด error
-      await connection.rollback();  // ยกเลิก transaction
-      throw error;  // ส่ง error ต่อ
-    } finally {  // ทำเสมอ
-      connection.release();  // คืน connection
-    }
+    });  // จบ transaction
   }  // จบ #customerTransition
 }  // จบคลาส BookingsRepository
 
@@ -707,15 +685,6 @@ function transitionResponse(row) {  // แปลงแถวการจอง�
     holdExpiresAt: row.holdExpiresAt  // เวลาหมดการถือห้อง
   };  // จบ object
 }  // จบ transitionResponse
-
-function bangkokDate(value) {  // แปลงเวลาเป็นวันที่ตามเวลาไทย (YYYY-MM-DD)
-  return new Intl.DateTimeFormat("en-CA", {  // สร้างตัวจัดรูปแบบ
-    timeZone: "Asia/Bangkok",  // เวลาไทย
-    year: "numeric",  // ปีเป็นตัวเลข
-    month: "2-digit",  // เดือน 2 หลัก
-    day: "2-digit"  // วัน 2 หลัก
-  }).format(value);  // จัดรูปแบบค่าที่ส่งมา
-}  // จบ bangkokDate
 
 async function assignPhysicalRooms(connection, bookingRooms, roomAssignments, input, actor) {  // จัดห้องจริงตอนสร้าง Walk-in
   const requested = roomAssignments.filter((roomId) => roomId != null);  // เอาเฉพาะห้องที่เลือกมา (ไม่ใช่ null)
