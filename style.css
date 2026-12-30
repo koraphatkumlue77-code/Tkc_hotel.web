@@ -1934,6 +1934,16 @@ blockquote { margin: 0; border: 1px solid #ffffff25; border-radius: 18px; paddin
     display: flex;
   }
 
+  /* ถ้าแถวเดียวไม่พอ ให้ปุ่มล็อกอิน/ภาษาตกลงแถวใหม่ชิดขวา
+     ถ้าเอา flex-wrap ออก ปุ่มพนักงานและตัวเลือกภาษาจะล้นจอจนกดไม่ได้ */
+  .site-header {
+    flex-wrap: wrap;
+  }
+
+  .header-actions {
+    margin-left: auto;
+  }
+
   .site-header nav {
     display: none;
     position: absolute;
@@ -2067,7 +2077,9 @@ blockquote { margin: 0; border: 1px solid #ffffff25; border-radius: 18px; paddin
 
 /* 2. หน้าจอโทรศัพท์มือถือ (ไม่เกิน 640px) */
 @media (max-width: 640px) {
+  /* มือถือ: ให้ปุ่มล็อกอิน/ภาษาอยู่แถวที่สองเสมอ */
   .site-header {
+    justify-content: flex-start;
     padding: 10px 14px;
     gap: 8px;
   }
@@ -2091,6 +2103,8 @@ blockquote { margin: 0; border: 1px solid #ffffff25; border-radius: 18px; paddin
   }
 
   .header-actions {
+    flex-basis: 100%;
+    justify-content: flex-end;
     gap: 6px;
   }
 
@@ -2289,14 +2303,12 @@ blockquote { margin: 0; border: 1px solid #ffffff25; border-radius: 18px; paddin
 .booking-refunds small { color: #7a5d2b; font-size: 11px; }
 
 @media (max-width: 600px) {
-  .header-actions:has(#my-bookings-button:not([hidden])) { flex-wrap: wrap; justify-content: flex-end; }
-  #my-bookings-button { flex-basis: 100%; justify-content: center; }
   .customer-profile-toggle { min-height: 43px; gap: 6px; padding: 4px 7px 4px 5px; border-radius: 13px; }
   .profile-avatar { width: 33px; height: 33px; border-radius: 10px; }
   .profile-trigger-copy small { display: none; }
   .profile-trigger-copy strong { max-width: 84px; font-size: 12px; }
   .profile-chevron { margin-left: 0; }
-  .customer-profile-menu { position: fixed; top: 76px; right: 12px; width: min(330px, calc(100vw - 24px)); }
+  .customer-profile-menu { position: fixed; top: 128px; /* ใต้หัวเว็บสองแถว ถ้าหัวเว็บสูงขึ้นต้องปรับตาม */ right: 12px; width: min(330px, calc(100vw - 24px)); }
   #booking-dialog .date-field { min-width: 0; }
   #booking-dialog .date-field input { min-width: 0; }
   .selected-booking-room { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
